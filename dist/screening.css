@@ -540,3 +540,12 @@ body[data-style=screening] dialog[open]{opacity:1;transform:none;transition:opac
 .film-pair.is-empty .film-group-title{border-bottom:0;padding:12px}
 .film-pair.is-empty .film-list-empty{min-height:0;padding:0 12px;font-size:11px}
 .mobile-film-list .film-pair.is-empty .film-group-title{padding:16px 14px}
+/* ===== 2026-12-05 PROJECTS 창: 상자 네 칸(몽권거래소 / 고발합니다 / 제품 광고 / 기업 광고), 칸마다 채널 링크와 작품 카드 ===== */
+.room-channel-list{row-gap:40px}
+.room-work-group{display:flex;flex-direction:column}
+.room-work-group>h3{min-height:31px}
+.room-work-group .room-channel-links{margin-bottom:20px}
+.room-work-cards{display:grid;gap:22px;margin-top:auto}
+.room-work-group>h3+.room-work-cards{margin-top:20px}
+.room-project-empty{display:flex;align-items:center;justify-content:center;min-height:160px;border:1px dashed var(--room-line);font:12px/1.4 Arial,'Malgun Gothic',sans-serif;color:#8a9383}
+@media(max-width:700px){.room-channel-list{row-gap:32px}.room-project-empty{min-height:120px}}

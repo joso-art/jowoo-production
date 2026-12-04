@@ -275,7 +275,9 @@
     indexCredits.hidden = !sharedRoles;
     if (sharedRoles) indexCredits.lastChild.textContent = `${films.length === 4 ? '네 작품' : '작품'} 모두 ${sharedRoles}`;
   }
-  get('room-project-list').innerHTML = films.map((item, index) => `<article class="room-project-card"><button class="room-project" data-scene="${index}" aria-label="${escapeHTML(item.title)} ${escapeHTML(item.kind)} 재생"><span class="room-project-image"><img src="${escapeHTML(item.poster)}" alt="${escapeHTML(item.alt)}" width="964" height="720"><span>${two(index + 1)}</span></span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.kind)} · ${clock(item.duration)} <span aria-hidden="true">↗</span></small></button>${item.description ? `<p class="room-project-description">${escapeHTML(item.description)}</p>` : ''}${item.roles?.length && !sharedRoles ? `<p class="room-project-credits"><span>조우 프로덕션</span>${escapeHTML(item.roles.join(' / '))}</p>` : ''}</article>`).join('');
+  // PROJECTS 창: 작품 카드는 아래 상자(몽권거래소 / 고발합니다 / 제품 광고 / 기업 광고) 안에 들어갑니다.
+  const projectCard = (item, index) => `<article class="room-project-card"><button class="room-project" data-scene="${index}" aria-label="${escapeHTML(item.title)} ${escapeHTML(item.kind)} 재생"><span class="room-project-image"><img src="${escapeHTML(item.poster)}" alt="${escapeHTML(item.alt)}" width="964" height="720"><span>${two(index + 1)}</span></span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.kind)} · ${clock(item.duration)} <span aria-hidden="true">↗</span></small></button>${item.description ? `<p class="room-project-description">${escapeHTML(item.description)}</p>` : ''}${item.roles?.length && !sharedRoles ? `<p class="room-project-credits"><span>조우 프로덕션</span>${escapeHTML(item.roles.join(' / '))}</p>` : ''}</article>`;
+  get('room-project-list').hidden = true;
 
   // 영상 목록은 screening-data.js의 JOU_FILM_GROUPS 상자 순서대로, 같은 group 값끼리 한 상자에 묶습니다.
   // 영상이 없는 상자는 '영상 준비 중'으로, 상자가 정해지지 않은 작품은 맨 아래 혼자 한 상자로 보입니다.
@@ -288,31 +290,12 @@
 
   const channelList = get('room-channel-list');
   if (channelList) {
-    (window.JOU_WORK_CHANNELS || []).forEach(project => {
-      const section = document.createElement('section');
-      section.className = 'room-channel';
-      const title = document.createElement('h3');
-      title.textContent = project.title;
-      section.append(title);
-      const links = document.createElement('div');
-      links.className = 'room-channel-links';
-      project.links.forEach(item => {
-        const link = document.createElement('a');
-        link.href = item.url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.setAttribute('aria-label', `${project.title} ${item.label} 새 창으로 열기`);
-        const label = document.createElement('span');
-        label.textContent = item.label;
-        const arrow = document.createElement('span');
-        arrow.textContent = '↗';
-        arrow.setAttribute('aria-hidden', 'true');
-        link.append(label, arrow);
-        links.append(link);
-      });
-      section.append(links);
-      channelList.append(section);
-    });
+    const channels = window.JOU_WORK_CHANNELS || [];
+    const channelLinks = channel => `<div class="room-channel-links">${channel.links.map(item => `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(channel.title)} ${escapeHTML(item.label)} 새 창으로 열기"><span>${escapeHTML(item.label)}</span><span aria-hidden="true">↗</span></a>`).join('')}</div>`;
+    const workGroups = groupDefs.map(group => ({title: group.title, channel: channels.find(channel => channel.title === group.title), cards: films.map((item, index) => item.group === group.id ? projectCard(item, index) : '').filter(Boolean)}));
+    films.forEach((item, index) => { if (!groupDefs.some(group => group.id === item.group)) workGroups.push({title: item.title, cards: [projectCard(item, index)]}); });
+    channels.forEach(channel => { if (!workGroups.some(group => group.channel === channel)) workGroups.push({title: channel.title, channel, cards: []}); });
+    channelList.innerHTML = workGroups.map(group => `<section class="room-channel room-work-group" aria-label="${escapeHTML(group.title)}"><h3>${escapeHTML(group.title)}</h3>${group.channel ? channelLinks(group.channel) : ''}<div class="room-work-cards">${group.cards.join('') || '<div class="room-project-empty"><span>준비 중</span></div>'}</div></section>`).join('');
   }
 
   function openDialog(dialog) {
