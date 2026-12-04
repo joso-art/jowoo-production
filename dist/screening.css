@@ -549,3 +549,33 @@ body[data-style=screening] dialog[open]{opacity:1;transform:none;transition:opac
 .room-work-group>h3+.room-work-cards{margin-top:20px}
 .room-project-empty{display:flex;align-items:center;justify-content:center;min-height:160px;border:1px dashed var(--room-line);font:12px/1.4 Arial,'Malgun Gothic',sans-serif;color:#8a9383}
 @media(max-width:700px){.room-channel-list{row-gap:32px}.room-project-empty{min-height:120px}}
+/* ===== 2026-12-05 작품 상세: 상영실 아래로 내리면 나오는 구역 (영상 칸과 같은 가운데 칸에 맞춤) ===== */
+.detail-cue{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;font:12px/1 Arial,'Malgun Gothic',sans-serif;letter-spacing:0;color:var(--room-lime);text-decoration:none}
+.detail-cue span{transition:transform .2s cubic-bezier(.23,1,.32,1)}
+@media(hover:hover) and (pointer:fine){.detail-cue:hover span{transform:translateY(3px)}}
+.work-detail{max-width:2000px;margin:0 auto;display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);column-gap:var(--col-gap);padding:88px var(--pad) 120px;border-top:1px solid var(--room-line);font-family:Arial,'Malgun Gothic',sans-serif;color:var(--room-ink);scroll-margin-top:0}
+.work-detail-inner{grid-column:2;min-width:0;display:grid;gap:64px}
+.detail-head{display:grid;gap:12px}
+.detail-group{margin:0;font:12px/1.4 Arial,'Malgun Gothic',sans-serif;color:var(--room-muted)}
+.detail-head h2{margin:0;font-weight:500;font-size:clamp(32px,4vw,56px);line-height:1.15;letter-spacing:-.03em;word-break:keep-all}
+.detail-meta{margin:0;font:12px/1 'Courier New',monospace;letter-spacing:1.4px;color:var(--room-lime)}
+.detail-facts{margin:0;display:grid;border-top:1px solid var(--room-line)}
+.detail-facts>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding:20px 0;border-bottom:1px solid var(--room-line)}
+.detail-facts>div[hidden]{display:none}
+.detail-facts dt{font:13px/1.9 Arial,'Malgun Gothic',sans-serif;letter-spacing:0;color:var(--room-muted)}
+.detail-facts dd{margin:0;font-size:16px;line-height:1.75;word-break:keep-all;max-width:60ch}
+.detail-facts dd a{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-right:24px;font:12px 'Courier New',monospace;letter-spacing:1px;color:var(--room-lime);text-decoration:none;margin-block:-12px}
+.detail-facts dd a:hover{color:var(--room-ink)}
+.detail-stills h3,.detail-more h3{margin:0 0 20px;font:400 13px/1.4 Arial,'Malgun Gothic',sans-serif;letter-spacing:0;color:var(--room-muted)}
+.detail-stills-row{display:flex;gap:16px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d9fa7266 transparent;padding-bottom:8px}
+.detail-stills-row img{height:clamp(200px,28vw,380px);width:auto;flex:none;border:1px solid var(--room-line)}
+.detail-more-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.detail-film{display:grid;gap:8px;padding:0;text-align:left;background:transparent;color:var(--room-ink);cursor:pointer;font:inherit}
+.detail-film img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--room-line);transition:border-color .16s ease-out}
+.detail-film strong{margin-top:6px;font-weight:500;font-size:15px}
+.detail-film small{font:11px 'Courier New',monospace;letter-spacing:1px;color:var(--room-muted)}
+@media(hover:hover) and (pointer:fine){.detail-film:hover img{border-color:var(--room-lime)}}
+.detail-film:active{transform:scale(.97)}
+@media(max-width:900px){.work-detail{grid-template-columns:minmax(0,1fr)}.work-detail-inner{grid-column:1}}
+@media(max-width:700px){.work-detail{padding:56px var(--pad) 80px}.work-detail-inner{gap:44px}.detail-facts>div{grid-template-columns:1fr;gap:6px;padding:16px 0}.detail-facts dd{font-size:15px}.detail-more-list{grid-template-columns:1fr 1fr;gap:14px}.detail-cue{display:none}}
+@media(prefers-reduced-motion:reduce){.detail-cue span{transition:none}.detail-film:active{transform:none}}

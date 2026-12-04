@@ -180,6 +180,7 @@
     document.querySelectorAll('[data-scene]').forEach(button => button.setAttribute('aria-current', String(Number(button.dataset.scene) === selected)));
     renderProgress(true);
     syncPlayback();
+    renderDetail();
   }
 
   function togglePlay() {
@@ -322,6 +323,7 @@
     if (event.target.closest('input,select,textarea')) return;
     if (event.code === 'KeyF') { event.preventDefault(); toggleFullscreen(); return; }
     if (document.fullscreenElement) return;
+    if (!screenInView) return;
     if (event.code === 'Space') {
       if (event.target.closest('button,a')) return;
       event.preventDefault();
@@ -338,6 +340,45 @@
     renderProgress();
     requestAnimationFrame(tick);
   }
+  // ===== 작품 상세: 영상 아래로 내리면 나오는 구역 =====
+  function renderDetail() {
+    const section = get('work-detail');
+    if (!section) return;
+    const current = film();
+    const groupTitle = (groupDefs.find(group => group.id === current.group) || {}).title || '';
+    get('detail-group').textContent = groupTitle;
+    get('detail-group').hidden = !groupTitle;
+    get('detail-title').textContent = current.title;
+    get('detail-meta').textContent = `${current.kind} · ${clock(current.duration)}`;
+    get('detail-about').textContent = current.about || current.description || '';
+    get('detail-roles').textContent = (current.roles || []).join(' / ');
+    const channel = (window.JOU_WORK_CHANNELS || []).find(item => item.title === groupTitle);
+    get('detail-channel-row').hidden = !channel;
+    get('detail-channel').innerHTML = channel ? channel.links.map(item => `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(channel.title)} ${escapeHTML(item.label)} 새 창으로 열기">${escapeHTML(item.label)} <span aria-hidden="true">↗</span></a>`).join('') : '';
+    const stills = Array.isArray(current.stills) ? current.stills : [];
+    get('detail-stills').hidden = !stills.length;
+    get('detail-stills-row').innerHTML = stills.map((src, i) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(current.title)} 스틸컷 ${i + 1}" loading="lazy">`).join('');
+    get('detail-more').innerHTML = films.map((item, index) => index === selected ? '' : `<button class="detail-film" data-detail-scene="${index}" aria-label="${escapeHTML(item.title)} ${escapeHTML(item.kind)} 보기"><img src="${escapeHTML(item.poster)}" alt="" width="964" height="720" loading="lazy"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.kind)} · ${clock(item.duration)}</small></button>`).join('');
+  }
+  get('detail-more')?.addEventListener('click', event => {
+    const button = event.target.closest('[data-detail-scene]');
+    if (!button) return;
+    loadFilm(Number(button.dataset.detailScene));
+    window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
+  // 아래로 내려서 영상 칸이 대부분 화면 밖으로 나가면 재생을 멈춥니다(다시 올라와도 저절로 재생하지 않음).
+  let screenInView = true;
+  let screenCheck = 0;
+  const checkScreenInView = () => {
+    screenCheck = 0;
+    const box = get('room-screen').getBoundingClientRect();
+    const shown = Math.max(0, Math.min(box.bottom, innerHeight) - Math.max(box.top, 0));
+    screenInView = !box.height || shown / box.height >= 0.4;
+    if (!screenInView && wantsPlayback && !document.fullscreenElement) togglePlay();
+  };
+  addEventListener('scroll', () => { if (!screenCheck) screenCheck = requestAnimationFrame(checkScreenInView); }, {passive: true});
+  addEventListener('resize', () => { if (!screenCheck) screenCheck = requestAnimationFrame(checkScreenInView); });
+
   loadFilm(0);
   viewer.dataset.ratio = 'original';
   requestAnimationFrame(tick);
