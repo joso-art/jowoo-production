@@ -3,8 +3,10 @@ window.JOU_SCREENING_PROJECTS = [
   { title: '어른이날', group: 'mongkwon-raw', kind: 'RAW', label: '후편집본', description: '집단 환각, 환청이 의심되는 악몽이자 망상입니다.', roles: ['기획', '연출', '제작', '편집'], poster: 'assets/posters/video-03-raw.jpg', video: 'assets/videos/video-03-raw.mp4', duration: 73.728005, fps: 24, aspect: 964 / 720, aspectLabel: '4:3', alt: '어른이날 — RAW' }
 ];
 
-// 작품 상세(영상 아래로 내리면 나오는 구역): 작품마다 about('긴 소개 글'), stills(['assets/stills/파일.jpg', ...])를 적으면
-// 작품 소개와 스틸컷 줄이 보입니다. 없으면 description이 소개로 쓰이고 스틸컷 줄은 숨겨집니다.
+// 작품 상세(영상 아래로 내리면 나오는 구역): 작품마다 적을 수 있는 칸
+//   about: '긴 작품 소개'           (없으면 description을 씁니다)
+//   posterArt: 'assets/posters/파일.jpg'   (세로 포스터. 없으면 '준비 중')
+//   stills: ['assets/stills/파일1.jpg', ...] (스틸컷. 없으면 '준비 중')
 
 // 영상 목록 상자. 작품의 group 값이 같은 상자에 들어갑니다. 영상이 없는 상자는 '영상 준비 중'으로 보입니다.
 // 새 영상은 위 목록에 group: 'product'(제품 광고) 또는 group: 'brand'(기업 광고)를 적어 추가합니다.

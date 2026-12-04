@@ -549,33 +549,41 @@ body[data-style=screening] dialog[open]{opacity:1;transform:none;transition:opac
 .room-work-group>h3+.room-work-cards{margin-top:20px}
 .room-project-empty{display:flex;align-items:center;justify-content:center;min-height:160px;border:1px dashed var(--room-line);font:12px/1.4 Arial,'Malgun Gothic',sans-serif;color:#8a9383}
 @media(max-width:700px){.room-channel-list{row-gap:32px}.room-project-empty{min-height:120px}}
-/* ===== 2026-12-05 작품 상세: 상영실 아래로 내리면 나오는 구역 (영상 칸과 같은 가운데 칸에 맞춤) ===== */
+/* ===== 2026-12-05 작품 상세: 상영실 아래로 내리면 나오는 구역 (레퍼런스 americanhaiku.xyz 구성: 흰 이름표 + 개요 / 다른 영상 4열 / 포스터 / 가로 스틸컷). 영상은 배경에 깔지 않음 ===== */
 .detail-cue{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;font:12px/1 Arial,'Malgun Gothic',sans-serif;letter-spacing:0;color:var(--room-lime);text-decoration:none}
 .detail-cue span{transition:transform .2s cubic-bezier(.23,1,.32,1)}
 @media(hover:hover) and (pointer:fine){.detail-cue:hover span{transform:translateY(3px)}}
-.work-detail{max-width:2000px;margin:0 auto;display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);column-gap:var(--col-gap);padding:88px var(--pad) 120px;border-top:1px solid var(--room-line);font-family:Arial,'Malgun Gothic',sans-serif;color:var(--room-ink);scroll-margin-top:0}
-.work-detail-inner{grid-column:2;min-width:0;display:grid;gap:64px}
-.detail-head{display:grid;gap:12px}
-.detail-group{margin:0;font:12px/1.4 Arial,'Malgun Gothic',sans-serif;color:var(--room-muted)}
-.detail-head h2{margin:0;font-weight:500;font-size:clamp(32px,4vw,56px);line-height:1.15;letter-spacing:-.03em;word-break:keep-all}
-.detail-meta{margin:0;font:12px/1 'Courier New',monospace;letter-spacing:1.4px;color:var(--room-lime)}
-.detail-facts{margin:0;display:grid;border-top:1px solid var(--room-line)}
-.detail-facts>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding:20px 0;border-bottom:1px solid var(--room-line)}
-.detail-facts>div[hidden]{display:none}
-.detail-facts dt{font:13px/1.9 Arial,'Malgun Gothic',sans-serif;letter-spacing:0;color:var(--room-muted)}
-.detail-facts dd{margin:0;font-size:16px;line-height:1.75;word-break:keep-all;max-width:60ch}
-.detail-facts dd a{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-right:24px;font:12px 'Courier New',monospace;letter-spacing:1px;color:var(--room-lime);text-decoration:none;margin-block:-12px}
-.detail-facts dd a:hover{color:var(--room-ink)}
-.detail-stills h3,.detail-more h3{margin:0 0 20px;font:400 13px/1.4 Arial,'Malgun Gothic',sans-serif;letter-spacing:0;color:var(--room-muted)}
-.detail-stills-row{display:flex;gap:16px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#d9fa7266 transparent;padding-bottom:8px}
-.detail-stills-row img{height:clamp(200px,28vw,380px);width:auto;flex:none;border:1px solid var(--room-line)}
-.detail-more-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
-.detail-film{display:grid;gap:8px;padding:0;text-align:left;background:transparent;color:var(--room-ink);cursor:pointer;font:inherit}
-.detail-film img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--room-line);transition:border-color .16s ease-out}
-.detail-film strong{margin-top:6px;font-weight:500;font-size:15px}
-.detail-film small{font:11px 'Courier New',monospace;letter-spacing:1px;color:var(--room-muted)}
+.work-detail{max-width:2000px;margin:0 auto;padding:72px var(--pad) 120px;display:grid;gap:88px;border-top:1px solid var(--room-line);color:var(--room-ink);font-family:'Courier New','Malgun Gothic',monospace}
+.detail-block{display:grid;gap:22px;min-width:0}
+.detail-tag{justify-self:start;padding:3px 9px;background:var(--room-ink);color:var(--room-bg);font:500 14px/1.4 Arial,'Malgun Gothic',sans-serif;letter-spacing:0}
+.detail-about{margin:0;max-width:62ch;font:700 18px/1.7 'Courier New','Malgun Gothic',monospace;letter-spacing:.2px;word-break:keep-all}
+.detail-info{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:20px 56px}
+.detail-info>div{display:grid;gap:8px;align-content:start}
+.detail-info dt{justify-self:start;padding:2px 7px;border:1px solid var(--room-line);font:12px/1.4 Arial,'Malgun Gothic',sans-serif;color:var(--room-muted)}
+.detail-info dd{margin:0;font:700 14px/1.5 'Courier New','Malgun Gothic',monospace;letter-spacing:.4px}
+.detail-info dd a{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-12px 22px -12px 0;color:var(--room-lime);text-decoration:none}
+.detail-info dd a:hover{color:var(--room-ink)}
+.detail-videos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 32px}
+.detail-film{display:grid;gap:14px;padding:0;text-align:left;background:transparent;color:var(--room-ink);font:inherit;cursor:pointer;min-width:0}
+.detail-film-frame{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:10px;align-items:start}
+.detail-film img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--room-ink);transition:border-color .16s ease-out}
+.detail-film[aria-current=true] img{border-color:var(--room-lime);box-shadow:0 0 0 1px var(--room-lime)}
+.detail-ratio{display:grid;place-items:center;height:34px;font:700 13px/1 'Courier New',monospace;color:var(--room-ink);background:linear-gradient(currentColor,currentColor) top left/9px 2px,linear-gradient(currentColor,currentColor) top left/2px 9px,linear-gradient(currentColor,currentColor) top right/9px 2px,linear-gradient(currentColor,currentColor) top right/2px 9px,linear-gradient(currentColor,currentColor) bottom left/9px 2px,linear-gradient(currentColor,currentColor) bottom left/2px 9px,linear-gradient(currentColor,currentColor) bottom right/9px 2px,linear-gradient(currentColor,currentColor) bottom right/2px 9px;background-repeat:no-repeat}
+.detail-film[aria-current=true] .detail-ratio{color:var(--room-lime)}
+.detail-film strong{font:700 15px/1.4 'Courier New','Malgun Gothic',monospace;letter-spacing:.4px;word-break:keep-all}
+.detail-film strong small{margin-left:8px;font-size:12px;font-weight:400;color:var(--room-muted)}
+.detail-film[aria-current=true] strong{color:var(--room-lime)}
 @media(hover:hover) and (pointer:fine){.detail-film:hover img{border-color:var(--room-lime)}}
-.detail-film:active{transform:scale(.97)}
-@media(max-width:900px){.work-detail{grid-template-columns:minmax(0,1fr)}.work-detail-inner{grid-column:1}}
-@media(max-width:700px){.work-detail{padding:56px var(--pad) 80px}.work-detail-inner{gap:44px}.detail-facts>div{grid-template-columns:1fr;gap:6px;padding:16px 0}.detail-facts dd{font-size:15px}.detail-more-list{grid-template-columns:1fr 1fr;gap:14px}.detail-cue{display:none}}
+.detail-film:active{transform:scale(.98)}
+.detail-poster{display:grid;justify-items:center}
+.detail-poster img{width:min(420px,100%);height:auto;border:1px solid var(--room-ink)}
+.detail-poster .detail-empty{width:min(260px,100%);aspect-ratio:2/3}
+.detail-block-wide{margin-inline:calc(var(--pad) * -1)}
+.detail-block-wide>.detail-tag{margin-left:var(--pad)}
+.detail-stills{display:flex;gap:32px;overflow-x:auto;padding:0 var(--pad) 10px;scrollbar-width:thin;scrollbar-color:#d9fa7266 transparent}
+.detail-stills img{height:clamp(240px,40vw,560px);width:auto;flex:none}
+.detail-stills .detail-empty{flex:1;min-height:200px}
+.detail-empty{display:grid;place-items:center;border:1px dashed var(--room-line);font:13px/1.4 Arial,'Malgun Gothic',sans-serif;color:#8a9383}
+@media(max-width:1000px){.detail-videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.work-detail{padding:52px var(--pad) 80px;gap:64px}.detail-about{font-size:16px}.detail-info{gap:18px 32px}.detail-videos{grid-template-columns:1fr;gap:28px}.detail-film-frame{grid-template-columns:minmax(0,1fr) 46px}.detail-stills{gap:16px}.detail-stills img{height:260px}.detail-cue{display:none}}
 @media(prefers-reduced-motion:reduce){.detail-cue span{transition:none}.detail-film:active{transform:none}}
