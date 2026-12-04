@@ -29,7 +29,7 @@
 
 ## 작품 정보와 순서
 
-네 작품 모두 담당 작업은 **기획 / 연출 / 제작 / 편집**입니다.
+작품 모두 담당 작업은 **기획 / 연출 / 제작 / 편집**입니다.
 
 1. **어린이날** / OFFICIAL
    - 설명: 어린이날의 추억과 행복한 기억을 느낄 수 있습니다.
@@ -39,14 +39,9 @@
    - 설명: 집단 환각, 환청이 의심되는 악몽이자 망상입니다.
    - 영상: `assets/videos/video-03-raw.mp4`
    - 썸네일: `assets/posters/video-03-raw.jpg`
-3. **몽권랜드** / OFFICIAL
-   - 설명: 놀이동산의 설렘과 순수한 즐거움을 느낄 수 있습니다.
-   - 영상: `assets/videos/video-04-official.mp4`
-   - 썸네일: `assets/posters/video-04-official.jpg`
-4. **몽권랜드 악몽** / RAW
-   - 설명: 놀이동산이 닫힌 밤 혼자만 남아있는 악몽
-   - 영상: `assets/videos/video-04-raw.mp4`
-   - 썸네일: `assets/posters/video-04-raw.jpg`
+2026-12-05 사용자 요청으로 몽권랜드 / 몽권랜드 악몽 두 편은 사이트 목록에서 뺐습니다(영상·썸네일 파일은 `assets`에 남아 있고, 공유 미리보기 이미지 og:image는 아직 `video-04-official.jpg`입니다).
+
+영상 목록은 상자 네 개입니다(`screening-data.js`의 `JOU_FILM_GROUPS`): 몽권거래소(어린이날) / 몽권거래소를 고발합니다(어른이날) / 제품 광고 / 기업 광고. 작품마다 `group` 값(`mongkwon`, `mongkwon-raw`, `product`, `brand`)을 적으면 그 상자에 들어가고, 영상이 없는 상자는 이름 옆에 '준비 중'만 한 줄로 보입니다. 예전 `pair` 값은 더 쓰지 않습니다.
 
 영상 파일은 사이트에서 사용 중인 웹용 사본입니다. 별도의 편집 원본이나 프로젝트 파일은 이 묶음에 들어 있지 않습니다.
 
@@ -132,7 +127,7 @@
 
 - HTML 초기 표시 값과 `screening-data.js`의 실제 데이터가 일치하는지 확인합니다.
 - `node --check dist/screening.js`, `node --check dist/screening-data.js`, `node --check dist/portfolio.js`로 수정한 JavaScript의 구문을 확인할 수 있습니다.
-- 바꾼 CSS나 JavaScript의 `?v=` 값을 갱신하여 캐시가 남지 않도록 합니다. 현재 CSS는 `v=38`, 플레이어 JS는 `v=21`, 작품 데이터는 `v=16`, 연락 창 JS(`portfolio.js`)는 `v=7`입니다.
+- 바꾼 CSS나 JavaScript의 `?v=` 값을 갱신하여 캐시가 남지 않도록 합니다. 현재 CSS는 `v=40`, 플레이어 JS는 `v=23`, 작품 데이터는 `v=17`, 연락 창 JS(`portfolio.js`)는 `v=7`입니다.
 - 2026-11-28: PC 오른쪽 칸 맨 아래(ALL PROJECTS 위)에 팀 소개 `.studio-note`를 넣었습니다. 문구: '영화와 무대의 미술에서 출발한 두 사람. 기획부터 연출, 편집까지 직접 하며, 장면의 공간과 색까지 설계한 시네마틱 AI 광고를 만듭니다.' 사용자와 정한 방향: '전공·공부'(어려 보임), '현장'(현장직 느낌), '형식을 가리지 않는다'(전문성 약해 보임) 표현은 쓰지 않습니다. 화면 높이 760px 이하와 모바일에서는 숨깁니다. ABOUT 창도 같은 방향으로 바꿨습니다(2026-11-28): 설명 2줄 + 칩 4개 대신 표 `.team-facts`(주력: 시네마틱 AI 광고 / 함께 만드는 것: 숏폼 · 릴스, 영화 / 작업 범위: 기획 / 연출 / 제작 / 편집). 같은 날 나머지 세 곳도 '시네마틱 AI 광고' 중심으로 바꿨습니다: 문의 창 안내('시네마틱 AI 광고를 중심으로 숏폼과 릴스, 영화까지 함께 만듭니다.')와 첫 번째 문의 종류('영상 제작 의뢰' → '시네마틱 AI 광고'), 맨 아래 왼쪽 영어 문구(`CINEMATIC AI COMMERCIALS`), 검색·공유 소개글 4곳(meta description, og, twitter, JSON-LD). 네 가지를 같은 무게로 나열하는 표현(AI 영상, 숏폼, 광고, 영화)은 더 이상 쓰지 않습니다.
 - 2026-11-26: 문의 양식에 개인정보 수집·이용 동의(필수 체크, `name="consent"`)와 '수집·이용 내용 보기'(`.cf-privacy`)를 넣었습니다. 문구는 `portfolio.js` 안에 있습니다. 수집 항목·보유 기간·전송 서비스가 바뀌면 이 문구도 함께 고칩니다. 보유 기간 문구('목적을 달성하면 지체 없이 파기')는 사용자 확인이 필요한 초안입니다.
 - 2026-11-26: 사용자가 발급한 Web3Forms 접근 키를 `portfolio.js`의 `FORM_KEY`에 넣었습니다. 문의는 메일 앱 대신 Web3Forms로 전송됩니다(`_headers`의 CSP `connect-src`에 `api.web3forms.com` 허용돼 있음).

@@ -277,16 +277,13 @@
   }
   get('room-project-list').innerHTML = films.map((item, index) => `<article class="room-project-card"><button class="room-project" data-scene="${index}" aria-label="${escapeHTML(item.title)} ${escapeHTML(item.kind)} 재생"><span class="room-project-image"><img src="${escapeHTML(item.poster)}" alt="${escapeHTML(item.alt)}" width="964" height="720"><span>${two(index + 1)}</span></span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.kind)} · ${clock(item.duration)} <span aria-hidden="true">↗</span></small></button>${item.description ? `<p class="room-project-description">${escapeHTML(item.description)}</p>` : ''}${item.roles?.length && !sharedRoles ? `<p class="room-project-credits"><span>조우 프로덕션</span>${escapeHTML(item.roles.join(' / '))}</p>` : ''}</article>`).join('');
 
-  // 영상 목록은 같은 pair 값끼리(OFFICIAL/RAW 짝) 한 상자로 묶습니다. pair가 없으면 혼자 한 상자.
+  // 영상 목록은 screening-data.js의 JOU_FILM_GROUPS 상자 순서대로, 같은 group 값끼리 한 상자에 묶습니다.
+  // 영상이 없는 상자는 '영상 준비 중'으로, 상자가 정해지지 않은 작품은 맨 아래 혼자 한 상자로 보입니다.
   const filmRow = (item, index) => `<button class="film-list-item" data-scene="${index}" aria-label="${escapeHTML(item.title)} ${escapeHTML(item.kind)} 재생"><span class="film-list-copy"><small>${escapeHTML(item.kind)}</small><strong>${escapeHTML(item.title)}</strong></span><span class="film-list-time">${clock(item.duration)}</span></button>`;
-  const filmPairs = [];
-  films.forEach((item, index) => {
-    const key = item.pair ?? `solo-${index}`;
-    let group = filmPairs.find(entry => entry.key === key);
-    if (!group) filmPairs.push(group = {key, rows: []});
-    group.rows.push(filmRow(item, index));
-  });
-  const filmListMarkup = filmPairs.map(group => `<div class="film-pair">${group.rows.join('')}</div>`).join('');
+  const groupDefs = Array.isArray(window.JOU_FILM_GROUPS) ? window.JOU_FILM_GROUPS : [];
+  const filmGroups = groupDefs.map(group => ({title: group.title, rows: films.map((item, index) => item.group === group.id ? filmRow(item, index) : '').filter(Boolean)}));
+  films.forEach((item, index) => { if (!groupDefs.some(group => group.id === item.group)) filmGroups.push({title: '', rows: [filmRow(item, index)]}); });
+  const filmListMarkup = filmGroups.map(group => `<div class="film-pair${group.rows.length ? '' : ' is-empty'}" role="group"${group.title ? ` aria-label="${escapeHTML(group.title)}"` : ''}>${group.title ? `<span class="film-group-title" aria-hidden="true">${escapeHTML(group.title)}</span>` : ''}${group.rows.join('') || '<span class="film-list-empty">준비 중</span>'}</div>`).join('');
   document.querySelectorAll('[data-film-list]').forEach(list => list.innerHTML = filmListMarkup);
 
   const channelList = get('room-channel-list');

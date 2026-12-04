@@ -530,3 +530,13 @@ body[data-style=screening] dialog[open]{opacity:1;transform:none;transition:opac
   .room-tagline strong{display:block;font-weight:500;font-size:13px;color:var(--room-ink)}
   #seek{height:44px}
 }
+/* ===== 2026-12-05 영상 목록 상자에 이름(몽권거래소 / 고발합니다 / 제품 광고 / 기업 광고), 빈 상자는 '영상 준비 중' ===== */
+.film-group-title{display:block;padding:9px 12px 8px;border-bottom:1px solid var(--room-line);font:11px/1.4 Arial,'Malgun Gothic',sans-serif;letter-spacing:0;color:var(--room-muted);word-break:keep-all}
+.film-list-empty{display:flex;align-items:center;min-height:44px;padding:0 12px;font:12px/1.4 Arial,'Malgun Gothic',sans-serif;letter-spacing:0;color:#8a9383}
+.mobile-film-list .film-group-title{padding:12px 14px 10px;font-size:12px}
+.mobile-film-list .film-list-empty{min-height:52px;padding:0 14px}
+/* 빈 상자(제품 광고·기업 광고)는 이름과 '준비 중'을 한 줄로 */
+.film-pair.is-empty{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.film-pair.is-empty .film-group-title{border-bottom:0;padding:12px}
+.film-pair.is-empty .film-list-empty{min-height:0;padding:0 12px;font-size:11px}
+.mobile-film-list .film-pair.is-empty .film-group-title{padding:16px 14px}
