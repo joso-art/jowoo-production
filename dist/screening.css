@@ -587,3 +587,5 @@ body[data-style=screening] dialog[open]{opacity:1;transform:none;transition:opac
 @media(max-width:1000px){.detail-videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.work-detail{padding:52px var(--pad) 80px;gap:64px}.detail-about{font-size:16px}.detail-info{gap:18px 32px}.detail-videos{grid-template-columns:1fr;gap:28px}.detail-film-frame{grid-template-columns:minmax(0,1fr) 46px}.detail-stills{gap:16px}.detail-stills img{height:260px}.detail-cue{display:none}}
 @media(prefers-reduced-motion:reduce){.detail-cue span{transition:none}.detail-film:active{transform:none}}
+/* ===== 2026-12-05 광고 작품 소개: 슬로건 / 기획 / 끝줄을 줄바꿈으로 나눔 ===== */
+.detail-about{white-space:pre-line}
