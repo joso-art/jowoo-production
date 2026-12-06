@@ -575,9 +575,6 @@ body[data-style=screening] dialog[open]{opacity:1;transform:none;transition:opac
 .detail-film[aria-current=true] strong{color:var(--room-lime)}
 @media(hover:hover) and (pointer:fine){.detail-film:hover img{border-color:var(--room-lime)}}
 .detail-film:active{transform:scale(.98)}
-.detail-poster{display:grid;justify-items:center}
-.detail-poster img{width:min(420px,100%);height:auto;border:1px solid var(--room-ink)}
-.detail-poster .detail-empty{width:min(260px,100%);aspect-ratio:2/3}
 .detail-block-wide{margin-inline:calc(var(--pad) * -1)}
 .detail-block-wide>.detail-tag{margin-left:var(--pad)}
 .detail-stills{display:flex;gap:32px;overflow-x:auto;padding:0 var(--pad) 10px;scrollbar-width:thin;scrollbar-color:#d9fa7266 transparent}
@@ -589,3 +586,8 @@ body[data-style=screening] dialog[open]{opacity:1;transform:none;transition:opac
 @media(prefers-reduced-motion:reduce){.detail-cue span{transition:none}.detail-film:active{transform:none}}
 /* ===== 2026-12-05 광고 작품 소개: 슬로건 / 기획 / 끝줄을 줄바꿈으로 나눔 ===== */
 .detail-about{white-space:pre-line}
+/* ===== 2026-12-06 포스터 칸 없앰, 스틸컷은 작품마다 한 장을 썸네일처럼 ===== */
+.detail-stills{display:block;overflow:visible;padding:0}
+.detail-stills img{display:block;width:min(420px,100%);height:auto;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--room-ink)}
+.detail-stills .detail-empty{width:min(420px,100%);min-height:0;aspect-ratio:4/3}
+@media(max-width:700px){.detail-stills img{height:auto}}

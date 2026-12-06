@@ -358,9 +358,8 @@
     if (channel) info.push(['채널', channel.links.map(item => `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(channel.title)} ${escapeHTML(item.label)} 새 창으로 열기">${escapeHTML(item.label)} <span aria-hidden="true">↗</span></a>`).join('')]);
     get('detail-info').innerHTML = info.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
     get('detail-more').innerHTML = films.map((item, index) => `<button class="detail-film" data-detail-scene="${index}" aria-current="${index === selected}" aria-label="${escapeHTML(item.title)} ${escapeHTML(item.kind)} 보기"><span class="detail-film-frame"><img src="${escapeHTML(item.poster)}" alt="" width="964" height="720" loading="lazy"><span class="detail-ratio" aria-hidden="true">${escapeHTML(item.aspectLabel || '4:3')}</span></span><strong>${escapeHTML(item.title)} <small>${escapeHTML(item.kind)}</small></strong></button>`).join('');
-    get('detail-poster').innerHTML = current.posterArt ? `<img src="${escapeHTML(current.posterArt)}" alt="${escapeHTML(current.title)} 포스터" loading="lazy">` : emptySlot('포스터 준비 중');
     const stills = Array.isArray(current.stills) ? current.stills : [];
-    get('detail-stills').innerHTML = stills.length ? stills.map((src, i) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(current.title)} 스틸컷 ${i + 1}" loading="lazy">`).join('') : emptySlot('스틸컷 준비 중');
+    get('detail-stills').innerHTML = stills.length ? `<img src="${escapeHTML(stills[0])}" alt="${escapeHTML(current.title)} 스틸컷" loading="lazy">` : emptySlot('스틸컷 준비 중');
   }
   get('detail-more')?.addEventListener('click', event => {
     const button = event.target.closest('[data-detail-scene]');
