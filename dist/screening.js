@@ -341,7 +341,6 @@
     requestAnimationFrame(tick);
   }
   // ===== 작품 상세: 영상 아래로 내리면 나오는 구역 (프로젝트 개요 / 다른 영상 / 포스터 / 스틸컷) =====
-  const emptySlot = text => `<div class="detail-empty"><span>${text}</span></div>`;
   function renderDetail() {
     if (!get('work-detail')) return;
     const current = film();
@@ -358,8 +357,6 @@
     if (channel) info.push(['채널', channel.links.map(item => `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(channel.title)} ${escapeHTML(item.label)} 새 창으로 열기">${escapeHTML(item.label)} <span aria-hidden="true">↗</span></a>`).join('')]);
     get('detail-info').innerHTML = info.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
     get('detail-more').innerHTML = films.map((item, index) => `<button class="detail-film" data-detail-scene="${index}" aria-current="${index === selected}" aria-label="${escapeHTML(item.title)} ${escapeHTML(item.kind)} 보기"><span class="detail-film-frame"><img src="${escapeHTML(item.poster)}" alt="" width="964" height="720" loading="lazy"><span class="detail-ratio" aria-hidden="true">${escapeHTML(item.aspectLabel || '4:3')}</span></span><strong>${escapeHTML(item.title)} <small>${escapeHTML(item.kind)}</small></strong></button>`).join('');
-    const stills = Array.isArray(current.stills) ? current.stills : [];
-    get('detail-stills').innerHTML = stills.length ? `<img src="${escapeHTML(stills[0])}" alt="${escapeHTML(current.title)} 스틸컷" loading="lazy">` : emptySlot('스틸컷 준비 중');
   }
   get('detail-more')?.addEventListener('click', event => {
     const button = event.target.closest('[data-detail-scene]');
