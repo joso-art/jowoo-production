@@ -13,7 +13,7 @@
   let elapsed = 0;
   let wantsPlayback = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let playing = false;
-  let soundOn = false;
+  let soundOn = true;
   let loading = false;
   let failed = false;
   let changingSource = false;
@@ -88,14 +88,17 @@
     syncPlayback();
     try {
       await video.play();
-      if (version !== selectionVersion || request !== playRequest) return;
-      playing = !video.paused;
-      wantsPlayback = playing;
-    } catch {
-      if (version !== selectionVersion || request !== playRequest) return;
-      playing = false;
-      wantsPlayback = false;
+    } catch (error) {
+      // 소리가 켜진 채 재생을 막는 브라우저(주로 아이폰)에서는 소리를 끄고 다시 재생합니다.
+      if (version === selectionVersion && request === playRequest && error?.name === 'NotAllowedError' && !video.muted) {
+        soundOn = false;
+        syncSound();
+        try { await video.play(); } catch {}
+      }
     }
+    if (version !== selectionVersion || request !== playRequest) return;
+    playing = !video.paused;
+    wantsPlayback = playing;
     loading = false;
     syncPlayback();
   }
