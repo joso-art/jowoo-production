@@ -309,7 +309,8 @@
     const workGroups = groupDefs.map(group => ({title: group.title, channel: channels.find(channel => channel.title === group.title), cards: films.map((item, index) => item.group === group.id ? projectCard(item, index) : '').filter(Boolean)}));
     films.forEach((item, index) => { if (!groupDefs.some(group => group.id === item.group)) workGroups.push({title: item.title, cards: [projectCard(item, index)]}); });
     channels.forEach(channel => { if (!workGroups.some(group => group.channel === channel)) workGroups.push({title: channel.title, channel, cards: []}); });
-    channelList.innerHTML = workGroups.map(group => `<section class="room-channel room-work-group" aria-label="${escapeHTML(group.title)}"><h3>${escapeHTML(group.title)}</h3>${group.channel ? channelLinks(group.channel) : ''}<div class="room-work-cards">${group.cards.join('') || '<div class="room-project-empty"><span>준비 중</span></div>'}</div></section>`).join('');
+    // 2026-12-23: PROJECTS 창의 네 칸도 영상 목록처럼 열고 닫는 폴더입니다.
+    channelList.innerHTML = workGroups.map(group => `<details class="room-channel room-work-group room-folder film-folder${group.cards.length ? '' : ' is-empty'}"><summary class="room-folder-head"><span class="film-folder-icon">${folderIcon}</span><h3>${escapeHTML(group.title)}</h3><span class="film-folder-count">${group.cards.length ? `${group.cards.length}<span class="sr-only">편</span>` : '준비 중'}</span><span class="film-folder-chevron" aria-hidden="true"></span></summary><div class="room-folder-body">${group.channel ? channelLinks(group.channel) : ''}<div class="room-work-cards">${group.cards.join('') || '<div class="room-project-empty"><span>준비 중</span></div>'}</div></div></details>`).join('');
   }
 
   function openDialog(dialog) {
