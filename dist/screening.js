@@ -181,6 +181,12 @@
       wantsPlayback = false;
     }
     document.querySelectorAll('[data-scene]').forEach(button => button.setAttribute('aria-current', String(Number(button.dataset.scene) === selected)));
+    // 영상이 바뀌면 그 영상이 든 폴더만 열고 나머지는 닫습니다(이전·다음으로 넘어가도 목록이 길어지지 않도록).
+    document.querySelectorAll('.film-folder').forEach(folder => {
+      const has = !!folder.querySelector('[aria-current=true]');
+      folder.classList.toggle('has-current', has);
+      folder.open = has;
+    });
     renderProgress(true);
     syncPlayback();
     renderDetail();
@@ -289,7 +295,11 @@
   const groupDefs = Array.isArray(window.JOU_FILM_GROUPS) ? window.JOU_FILM_GROUPS : [];
   const filmGroups = groupDefs.map(group => ({title: group.title, rows: films.map((item, index) => item.group === group.id ? filmRow(item, index) : '').filter(Boolean)}));
   films.forEach((item, index) => { if (!groupDefs.some(group => group.id === item.group)) filmGroups.push({title: '', rows: [filmRow(item, index)]}); });
-  const filmListMarkup = filmGroups.map(group => `<div class="film-pair${group.rows.length ? '' : ' is-empty'}" role="group"${group.title ? ` aria-label="${escapeHTML(group.title)}"` : ''}>${group.title ? `<span class="film-group-title" aria-hidden="true">${escapeHTML(group.title)}</span>` : ''}${group.rows.join('') || '<span class="film-list-empty">준비 중</span>'}</div>`).join('');
+  // 2026-12-23: 상자마다 열고 닫는 폴더(details)로 보여 줍니다. 처음에는 지금 보는 영상이 든 폴더만 열립니다.
+  const folderIcon = '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3.5V14a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H9.2L7.4 1.6A1 1 0 0 0 6.6 1H2a1 1 0 0 0-1 1z"/></svg>';
+  const filmListMarkup = filmGroups.map(group => group.title
+    ? `<details class="film-pair film-folder${group.rows.length ? '' : ' is-empty'}"><summary class="film-folder-head"><span class="film-folder-icon">${folderIcon}</span><span class="film-folder-name">${escapeHTML(group.title)}</span><span class="film-folder-count">${group.rows.length ? `${group.rows.length}<span class="sr-only">편</span>` : '준비 중'}</span><span class="film-folder-chevron" aria-hidden="true"></span></summary><div class="film-folder-body" role="group" aria-label="${escapeHTML(group.title)}">${group.rows.join('') || '<span class="film-list-empty">준비 중</span>'}</div></details>`
+    : `<div class="film-pair" role="group">${group.rows.join('')}</div>`).join('');
   document.querySelectorAll('[data-film-list]').forEach(list => list.innerHTML = filmListMarkup);
 
   const channelList = get('room-channel-list');
