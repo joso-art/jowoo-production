@@ -57,7 +57,7 @@ body[data-style=screening] .s-line:focus-visible{outline:none}
 .s-compare .s-hero-actions{position:absolute;left:var(--s-pad);bottom:clamp(28px,5vh,52px);z-index:3;display:flex;flex-wrap:wrap;gap:10px;cursor:default}
 .s-compare .s-hero-actions>*{display:inline-grid;place-items:center;min-height:54px;padding:0 20px 2px;font-size:16px;font-weight:700;line-height:1.5;text-align:center}
 /* 꺾쇠 글자에 붙은 빈칸을 덜어 글씨가 상자 가운데에 오게 합니다 */
-#compare-film i{margin:0 -.3em 0 -.5em;font-style:normal}
+.s-corner{margin:0 -.3em 0 -.5em}
 .s-compare .s-line-button{border-color:var(--room-bg);background:var(--room-bg);color:var(--room-ink)}
 .s-line-button{display:inline-grid;align-items:center;min-height:48px;padding:0 20px;border:1px solid var(--room-ink);border-radius:2px;font-weight:600;transition:transform .16s var(--s-ease)}
 
