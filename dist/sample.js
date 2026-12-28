@@ -288,6 +288,7 @@
     dialog.style.setProperty('--film-aspect', film.aspect);
     get('film-body').classList.toggle('is-tall', film.aspect < 1);
     get('film-title').textContent = film.title;
+    dialog.dataset.link = `?film=${slug(film)}`;
     // 소개 글은 그대로 두고, 첫 줄(「슬로건」)과 끝 줄(조우프로덕션 ㅣ ...)만 따로 보여 줍니다.
     const lines = (film.about || film.description).split('\n');
     get('film-lead').textContent = /^「.*」$/.test(lines[0]) ? lines.shift() : '';
