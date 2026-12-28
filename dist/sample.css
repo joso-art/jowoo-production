@@ -92,7 +92,9 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
 .s-frame video{display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
 .s-big-play{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;display:grid;place-items:center;padding:0;background:var(--room-lime);color:var(--room-bg)}
 .s-big-play svg{width:34px;fill:currentColor}
-.s-player.is-playing .s-big-play,.s-player.has-error .s-big-play{display:none}
+.s-loading{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;background:var(--room-bg);color:var(--room-ink);font-size:15px}
+.is-loading .s-loading{display:block}
+.s-player.is-loading .s-big-play,.s-player.is-playing .s-big-play,.s-player.has-error .s-big-play{display:none}
 .s-film-error{position:absolute;inset:auto 0 0;padding:14px;background:var(--room-bg);text-align:center}
 .s-film-error button{min-height:44px;background:none;color:var(--room-lime);text-decoration:underline}
 .s-controls{display:flex;align-items:center;gap:6px 14px;padding-top:10px}

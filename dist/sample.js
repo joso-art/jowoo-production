@@ -7,6 +7,17 @@
   const clock = value => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
   const fileName = film => film.video.split('/').pop();
   const groupTitle = film => groups.find(group => group.id === film.group)?.title || '';
+  // 공개 서버가 영상 부분 요청(Range)을 지원하지 않아, 파일을 받은 뒤 Blob 주소로 재생합니다(지금 홈페이지의 prepareVideo와 같은 이유).
+  const fetchBlobUrl = async (url, signal) => {
+    const response = await fetch(url, {signal});
+    if (!response.ok) throw new Error(response.status);
+    return URL.createObjectURL(new Blob([await response.blob()], {type: 'video/mp4'}));
+  };
+  const clipUrls = new Map();
+  const clipUrl = url => {
+    if (!clipUrls.has(url)) clipUrls.set(url, fetchBlobUrl(url).catch(error => { clipUrls.delete(url); throw error; }));
+    return clipUrls.get(url);
+  };
   const make = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -50,8 +61,12 @@
       button.querySelector('i').style.transform = '';
     });
     if (heroPaused) { heroVideo.removeAttribute('src'); return; }
-    heroVideo.src = `clips/hero/${fileName(film)}`;
-    playHero();
+    heroVideo.pause();
+    clipUrl(`clips/hero/${fileName(film)}`).then(url => {
+      if (heroFilms[heroIndex] !== film || heroPaused) return;
+      heroVideo.src = url;
+      playHero();
+    }).catch(() => {});
   }
   heroVideo.addEventListener('playing', () => heroScreen.classList.add('is-moving'));
   heroVideo.addEventListener('timeupdate', () => {
@@ -100,11 +115,15 @@
         clip.muted = true;
         clip.loop = true;
         clip.playsInline = true;
-        clip.src = `clips/card/${fileName(film)}`;
         clip.style.opacity = 0;
         clip.addEventListener('playing', event => { event.target.style.opacity = 1; });
-        frame.append(clip);
-        clip.play().catch(() => {});
+        const mine = clip;
+        clipUrl(`clips/card/${fileName(film)}`).then(url => {
+          if (clip !== mine) return;
+          mine.src = url;
+          frame.append(mine);
+          mine.play().catch(() => {});
+        }).catch(() => {});
       }, 120);
     });
     card.addEventListener('pointerleave', () => { clearTimeout(timer); clip?.remove(); clip = null; });
@@ -165,6 +184,23 @@
   let current = 0;
   let soundOn = true;
   let dragging = false;
+  let filmUrl = null;
+  let filmRequest = null;
+  const clearFilm = () => {
+    filmRequest?.abort();
+    filmRequest = null;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    if (filmUrl) URL.revokeObjectURL(filmUrl);
+    filmUrl = null;
+    player.classList.remove('is-loading');
+  };
+  const showFilmError = () => {
+    player.classList.remove('is-loading');
+    player.classList.add('has-error');
+    get('film-error').hidden = false;
+  };
   const syncSound = () => {
     get('film-sound').textContent = video.muted ? '소리 꺼짐' : '소리 켜짐';
     get('film-sound').setAttribute('aria-pressed', !video.muted);
@@ -190,7 +226,8 @@
       video.play().catch(() => {});
     }
   }
-  function loadFilm(index) {
+  async function loadFilm(index) {
+    clearFilm();
     current = index;
     const film = films[index];
     player.classList.remove('has-error');
@@ -211,12 +248,22 @@
     }));
     video.setAttribute('aria-label', film.alt || film.title);
     video.poster = film.poster;
-    video.src = film.video;
     video.muted = !soundOn;
     syncSound();
     syncTime();
     dialog.scrollTop = 0;
-    playFilm();
+    player.classList.add('is-loading');
+    const request = filmRequest = new AbortController();
+    try {
+      const url = await fetchBlobUrl(film.video, request.signal);
+      if (filmRequest !== request) { URL.revokeObjectURL(url); return; }
+      filmUrl = url;
+      video.src = url;
+      player.classList.remove('is-loading');
+      if (!get('contact-dialog').open) playFilm();
+    } catch (error) {
+      if (filmRequest === request) showFilmError();
+    }
   }
   function openFilm(index) {
     if (!dialog.open) dialog.showModal();
@@ -229,7 +276,7 @@
     const list = shown.includes(films[current]) ? shown : films;
     loadFilm(films.indexOf(list[(list.indexOf(films[current]) + step + list.length) % list.length]));
   };
-  const toggle = () => video.paused ? playFilm() : video.pause();
+  const toggle = () => !filmUrl ? undefined : video.paused ? playFilm() : video.pause();
   get('film-play').addEventListener('click', toggle);
   get('film-big-play').addEventListener('click', toggle);
   video.addEventListener('click', toggle);
@@ -243,6 +290,7 @@
   });
   document.addEventListener('fullscreenchange', () => { video.controls = document.fullscreenElement === video; });
   seek.addEventListener('input', () => {
+    if (!filmUrl) { syncTime(); return; }
     dragging = true;
     const length = video.duration || films[current].duration;
     video.currentTime = seek.value / 1000 * length;
@@ -252,13 +300,10 @@
   ['timeupdate', 'loadedmetadata', 'seeked'].forEach(name => video.addEventListener(name, syncTime));
   video.addEventListener('error', () => {
     if (!video.getAttribute('src')) return;
-    player.classList.add('has-error');
-    get('film-error').hidden = false;
+    showFilmError();
   });
   dialog.addEventListener('close', () => {
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
+    clearFilm();
     playHero();
   });
   // 작품을 보다가 문의하면 문의 창이 위에 열리고, 어떤 작품을 보고 있었는지 적어 둡니다.

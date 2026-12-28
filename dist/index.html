@@ -10,10 +10,10 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="shared.css?v=1">
   <link rel="stylesheet" href="screening.css?v=53">
-  <link rel="stylesheet" href="sample.css?v=4">
+  <link rel="stylesheet" href="sample.css?v=5">
   <script src="portfolio.js?v=7" defer></script>
   <script src="screening-data.js?v=45" defer></script>
-  <script src="sample.js?v=2" defer></script>
+  <script src="sample.js?v=3" defer></script>
 </head>
 <body data-style="screening" data-portfolio>
   <a class="s-skip" href="#works">작품 목록으로 바로가기</a>
@@ -99,6 +99,7 @@
         <div class="s-frame" id="film-frame">
           <video id="film-video" playsinline preload="metadata"></video>
           <button class="s-big-play" id="film-big-play" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+          <p class="s-loading" role="status">영상을 불러오는 중</p>
           <p class="s-film-error" id="film-error" role="alert" hidden>영상을 불러오지 못했습니다. <button id="film-retry">다시 시도</button></p>
         </div>
         <div class="s-controls">
