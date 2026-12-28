@@ -37,7 +37,10 @@ ol{list-style:none}
 .s-layer-final .s-tag{right:var(--s-pad)}
 .s-layer-previz .s-tag{left:var(--s-pad)}
 .s-copy{position:absolute;inset:auto var(--s-pad) clamp(28px,5vh,52px);z-index:1;display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);align-items:end;gap:20px clamp(24px,3vw,56px)}
-.s-copy :is(h1,.s-title){margin:0 0 82px;font-size:clamp(33px,5vw,84px);font-weight:700;line-height:1.2;letter-spacing:-.05em}
+.s-head{padding-bottom:82px}
+.s-copy :is(h1,.s-title){margin:0;font-size:clamp(42px,6.4vw,108px);font-weight:700;line-height:1.2;letter-spacing:-.05em}
+.s-copy .s-lead{margin-top:14px;font-size:clamp(18px,1.7vw,26px);font-weight:600;line-height:1.5}
+.s-copy .s-from{margin-bottom:6px;font-weight:700}
 .s-copy p{max-width:30em;font-size:clamp(16px,1.3vw,20px);line-height:1.7}
 .s-copy dl{margin-top:16px}
 .s-copy dl div{display:flex;gap:20px;padding:9px 0;border-top:1px solid #ffffff59}
@@ -235,7 +238,11 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
   .s-layer-previz::after{inset:30% 0 0;background:linear-gradient(#e4e4e400,#e4e4e4 58%)}
   .s-tag{top:16px;font-size:14px;padding:5px 11px}
   .s-copy{grid-template-columns:1fr;gap:10px;bottom:92px}
-  .s-copy :is(h1,.s-title){margin:0}
+  .s-head{padding:0}
+  .s-copy :is(h1,.s-title){font-size:clamp(33px,9.4vw,60px)}
+  .s-copy :is(h1,.s-title) br{display:none}
+  .s-copy .s-lead{margin-top:6px;font-size:17px}
+  .s-copy .s-from{margin-bottom:2px}
   .s-copy dl{margin-top:10px}
   .s-copy dl div{padding:6px 0}
   .s-copy dt{flex-basis:7em}
@@ -246,8 +253,12 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
 @media(max-height:500px) and (orientation:landscape){
   .s-compare{height:calc(100svh - 72px);min-height:300px}
   .s-copy dl{display:none}
-  .s-copy :is(h1,.s-title){font-size:30px;margin-bottom:68px}
+  .s-head{padding-bottom:64px}
+  .s-copy :is(h1,.s-title){font-size:32px}
+  .s-copy .s-lead{margin-top:4px;font-size:16px}
   .s-copy,.s-compare .s-hero-actions{bottom:16px}
 }
 @media(max-aspect-ratio:1/1){.s-compare{--focus:70%}}
 @media(max-aspect-ratio:1/1) and (min-width:701px){.s-copy{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 36px}}
+@media(max-width:700px) and (max-height:700px){.s-copy dl{display:none}}
+@media(max-height:500px) and (orientation:landscape){.s-copy .s-from{display:none}}
