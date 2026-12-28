@@ -1,0 +1,282 @@
+(() => {
+  const films = window.JOU_SCREENING_PROJECTS;
+  const groups = window.JOU_FILM_GROUPS;
+  const channels = window.JOU_WORK_CHANNELS;
+  const get = id => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const clock = value => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
+  const fileName = film => film.video.split('/').pop();
+  const groupTitle = film => groups.find(group => group.id === film.group)?.title || '';
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  /* ---------- 첫 화면: 대표작 5편이 8초씩 돌아갑니다 ---------- */
+  const heroFilms = ['한 바퀴 더', '맞바람', 'Stay in the day.', '할아버지는 다 된대.', '이름대로'].map(title => films.find(film => film.title === title)).filter(Boolean);
+  const heroScreen = get('hero-open');
+  const heroVideo = get('hero-video');
+  const heroPoster = get('hero-poster');
+  const heroMotion = get('hero-motion');
+  let heroIndex = 0;
+  let heroPaused = calm.matches;
+  let heroVisible = true;
+  heroFilms.forEach((film, index) => {
+    const item = make('li');
+    const button = make('button');
+    const line = make('strong');
+    line.append(make('span', '', film.title), make('time', '', clock(film.duration)));
+    button.append(make('i'), line, make('p', '', film.description));
+    button.addEventListener('click', () => index === heroIndex ? openFilm(films.indexOf(film)) : showHero(index));
+    item.append(button);
+    get('hero-list').append(item);
+  });
+  const heroButtons = [...get('hero-list').querySelectorAll('button')];
+  function playHero() {
+    const allowed = !heroPaused && heroVisible && !document.querySelector('dialog[open]');
+    if (allowed) heroVideo.play().catch(() => {});
+    else heroVideo.pause();
+  }
+  function showHero(index) {
+    heroIndex = (index + heroFilms.length) % heroFilms.length;
+    const film = heroFilms[heroIndex];
+    heroScreen.classList.remove('is-moving');
+    heroPoster.src = film.poster;
+    heroScreen.setAttribute('aria-label', `${film.title} 전체 영상 보기`);
+    heroButtons.forEach((button, i) => {
+      button.setAttribute('aria-current', i === heroIndex);
+      button.querySelector('i').style.transform = '';
+    });
+    if (heroPaused) { heroVideo.removeAttribute('src'); return; }
+    heroVideo.src = `clips/hero/${fileName(film)}`;
+    playHero();
+  }
+  heroVideo.addEventListener('playing', () => heroScreen.classList.add('is-moving'));
+  heroVideo.addEventListener('timeupdate', () => {
+    if (heroVideo.duration) heroButtons[heroIndex].querySelector('i').style.transform = `scaleX(${heroVideo.currentTime / heroVideo.duration})`;
+  });
+  heroVideo.addEventListener('ended', () => showHero(heroIndex + 1));
+  const labelMotion = () => {
+    heroMotion.textContent = heroPaused ? '화면 움직이기' : '화면 멈추기';
+    heroMotion.setAttribute('aria-pressed', heroPaused);
+  };
+  heroMotion.addEventListener('click', () => {
+    heroPaused = !heroPaused;
+    labelMotion();
+    if (!heroPaused && !heroVideo.src) showHero(heroIndex);
+    else playHero();
+  });
+  heroScreen.addEventListener('click', () => openFilm(films.indexOf(heroFilms[heroIndex])));
+  new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; playHero(); }, {threshold: .25}).observe(heroScreen);
+  labelMotion();
+
+  /* ---------- 작품 목록: 자르지 않고 한 줄 높이를 맞춥니다 ---------- */
+  const wall = get('wall');
+  let activeGroup = 'all';
+  let shown = films;
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+  const cards = new Map(films.map((film, index) => {
+    const card = make('button', `s-card${film.aspect < 1 ? ' s-card-tall' : ''}`);
+    card.setAttribute('aria-label', `${film.title}, ${groupTitle(film)}, ${clock(film.duration)}, 재생`);
+    const frame = make('span', 's-card-frame');
+    frame.style.aspectRatio = film.aspect;
+    const image = make('img');
+    image.src = film.poster;
+    image.alt = '';
+    image.loading = 'lazy';
+    frame.append(image);
+    const text = make('span', 's-card-text');
+    text.append(make('strong', '', film.title), make('small', '', clock(film.duration)));
+    card.append(frame, text);
+    // 마우스를 올리면 소리 없는 4초 장면이 나옵니다(올렸을 때만 받음).
+    let clip;
+    let timer;
+    card.addEventListener('pointerenter', () => {
+      if (!canHover.matches || calm.matches) return;
+      timer = setTimeout(() => {
+        clip = make('video');
+        clip.muted = true;
+        clip.loop = true;
+        clip.playsInline = true;
+        clip.src = `clips/card/${fileName(film)}`;
+        clip.style.opacity = 0;
+        clip.addEventListener('playing', event => { event.target.style.opacity = 1; });
+        frame.append(clip);
+        clip.play().catch(() => {});
+      }, 120);
+    });
+    card.addEventListener('pointerleave', () => { clearTimeout(timer); clip?.remove(); clip = null; });
+    card.addEventListener('click', () => openFilm(index));
+    return [film, card];
+  }));
+  function layoutWall() {
+    const width = wall.clientWidth;
+    if (!width) return;
+    const style = getComputedStyle(wall);
+    const gap = parseFloat(style.columnGap) || 0;
+    const target = width < 560 ? 150 : width < 960 ? 190 : 262;
+    let row = [];
+    const flush = last => {
+      const total = row.reduce((sum, film) => sum + film.aspect, 0);
+      const fit = (width - gap * (row.length - 1)) / total;
+      const height = last ? Math.min(fit, target * 1.15) : fit;
+      row.forEach(film => { cards.get(film).style.width = `${Math.floor(height * film.aspect * 100) / 100 - .02}px`; });
+      row = [];
+    };
+    shown.forEach(film => {
+      const before = row.reduce((sum, item) => sum + item.aspect, 0);
+      const after = before + film.aspect;
+      const heightBefore = (width - gap * (row.length - 1)) / before;
+      const heightAfter = (width - gap * row.length) / after;
+      // 이 작품을 넣었을 때 목표 높이에서 더 멀어지면 줄을 바꿉니다.
+      if (width < 560 && row.length === 2) flush(false);
+      else if (row.length && width >= 560 && heightAfter < target && target - heightAfter > heightBefore - target) flush(false);
+      row.push(film);
+    });
+    if (row.length) flush(true);
+  }
+  function showGroup(id) {
+    activeGroup = id;
+    shown = id === 'all' ? films : films.filter(film => film.group === id);
+    wall.replaceChildren(...shown.map(film => cards.get(film)));
+    get('filters').querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', button.dataset.group === id));
+    layoutWall();
+  }
+  [{id: 'all', title: '전체'}, ...groups].forEach(group => {
+    const count = group.id === 'all' ? films.length : films.filter(film => film.group === group.id).length;
+    if (!count) return;
+    const button = make('button', '', group.title);
+    button.dataset.group = group.id;
+    button.append(make('span', '', count));
+    button.addEventListener('click', () => { showGroup(group.id); get('works-live').textContent = `${group.title} ${count}편`; });
+    get('filters').append(button);
+  });
+  showGroup(activeGroup);
+  let wallWidth = 0;
+  new ResizeObserver(() => { if (wall.clientWidth !== wallWidth) { wallWidth = wall.clientWidth; layoutWall(); } }).observe(wall);
+
+  /* ---------- 작품 창 ---------- */
+  const dialog = get('film-dialog');
+  const video = get('film-video');
+  const player = video.closest('.s-player');
+  const seek = get('film-seek');
+  let current = 0;
+  let soundOn = true;
+  let dragging = false;
+  const syncSound = () => {
+    get('film-sound').textContent = video.muted ? '소리 꺼짐' : '소리 켜짐';
+    get('film-sound').setAttribute('aria-pressed', !video.muted);
+  };
+  const syncPlay = () => {
+    player.classList.toggle('is-playing', !video.paused);
+    get('film-play').setAttribute('aria-label', video.paused ? '재생' : '일시정지');
+  };
+  const syncTime = () => {
+    const length = video.duration || films[current].duration;
+    if (!dragging) seek.value = Math.round(video.currentTime / length * 1000);
+    seek.setAttribute('aria-valuetext', `${clock(video.currentTime)}, 전체 ${clock(length)}`);
+    get('film-time').textContent = `${clock(video.currentTime)} / ${clock(length)}`;
+  };
+  async function playFilm() {
+    const source = video.src;
+    try { await video.play(); }
+    catch (error) {
+      // 소리를 켠 재생이 막히면(주로 아이폰) 소리를 끄고 다시 재생합니다.
+      if (error.name !== 'NotAllowedError' || video.src !== source) return;
+      video.muted = true;
+      syncSound();
+      video.play().catch(() => {});
+    }
+  }
+  function loadFilm(index) {
+    current = index;
+    const film = films[index];
+    player.classList.remove('has-error');
+    get('film-error').hidden = true;
+    dialog.style.setProperty('--film-aspect', film.aspect);
+    get('film-body').classList.toggle('is-tall', film.aspect < 1);
+    get('film-title').textContent = film.title;
+    get('film-meta').textContent = `${groupTitle(film)}, ${clock(film.duration)}, ${film.aspectLabel || '4:3'}, ${film.roles.join('/')}`;
+    get('film-about').textContent = film.about || film.description;
+    const links = channels.find(channel => channel.title === groupTitle(film))?.links || [];
+    get('film-links').hidden = !links.length;
+    get('film-links').replaceChildren(...links.map(link => {
+      const anchor = make('a', '', link.label === 'YOUTUBE' ? '유튜브' : '인스타그램');
+      anchor.href = link.url;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener';
+      return anchor;
+    }));
+    video.setAttribute('aria-label', film.alt || film.title);
+    video.poster = film.poster;
+    video.src = film.video;
+    video.muted = !soundOn;
+    syncSound();
+    syncTime();
+    dialog.scrollTop = 0;
+    playFilm();
+  }
+  function openFilm(index) {
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add('modal-open');
+    heroVideo.pause();
+    loadFilm(index);
+    get('film-play').focus({preventScroll: true});
+  }
+  const move = step => {
+    const list = shown.includes(films[current]) ? shown : films;
+    loadFilm(films.indexOf(list[(list.indexOf(films[current]) + step + list.length) % list.length]));
+  };
+  const toggle = () => video.paused ? playFilm() : video.pause();
+  get('film-play').addEventListener('click', toggle);
+  get('film-big-play').addEventListener('click', toggle);
+  video.addEventListener('click', toggle);
+  get('film-prev').addEventListener('click', () => move(-1));
+  get('film-next').addEventListener('click', () => move(1));
+  get('film-retry').addEventListener('click', () => loadFilm(current));
+  get('film-sound').addEventListener('click', () => { video.muted = !video.muted; soundOn = !video.muted; syncSound(); });
+  get('film-full').addEventListener('click', () => {
+    if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
+    else video.webkitEnterFullscreen?.();
+  });
+  document.addEventListener('fullscreenchange', () => { video.controls = document.fullscreenElement === video; });
+  seek.addEventListener('input', () => {
+    dragging = true;
+    const length = video.duration || films[current].duration;
+    video.currentTime = seek.value / 1000 * length;
+  });
+  seek.addEventListener('change', () => { dragging = false; });
+  ['play', 'pause', 'ended', 'emptied'].forEach(name => video.addEventListener(name, syncPlay));
+  ['timeupdate', 'loadedmetadata', 'seeked'].forEach(name => video.addEventListener(name, syncTime));
+  video.addEventListener('error', () => {
+    if (!video.getAttribute('src')) return;
+    player.classList.add('has-error');
+    get('film-error').hidden = false;
+  });
+  dialog.addEventListener('close', () => {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    playHero();
+  });
+  // 작품을 보다가 문의하면 문의 창이 위에 열리고, 어떤 작품을 보고 있었는지 적어 둡니다.
+  get('film-ask').addEventListener('click', () => {
+    video.pause();
+    const form = get('contact-form');
+    const wanted = films[current].group.startsWith('mongkwon') ? '숏폼 · 릴스' : '시네마틱 AI 광고';
+    form.querySelectorAll('[name=category]').forEach(radio => { radio.checked = radio.value === wanted; });
+    const message = form.elements.message;
+    if (!message.value.trim() || message.value === message.dataset.auto) {
+      message.value = `「${films[current].title}」 같은 영상을 생각하고 있습니다.\n`;
+      message.dataset.auto = message.value;
+    }
+  });
+  get('contact-dialog').addEventListener('close', () => {
+    if (dialog.open) document.body.classList.add('modal-open');
+    else playHero();
+  });
+
+  showHero(0);
+})();
