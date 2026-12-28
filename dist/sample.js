@@ -198,24 +198,6 @@
   let wallWidth = 0;
   new ResizeObserver(() => { if (wall.clientWidth !== wallWidth) { wallWidth = wall.clientWidth; layoutWall(); } }).observe(wall);
 
-  /* ---------- 작품의 색: 누른 지점부터 재생 ---------- */
-  const stripUrl = film => `url("colors/${slug(film)}.png")`;
-  ['한 바퀴 더', '맞바람', 'Stay in the day.', '이름대로', '먼저 일어선 사람', 'HALB SCHATTEN', '햇반 30주년', '볕결에너지'].forEach(title => {
-    const film = films.find(item => item.title === title);
-    if (!film) return;
-    const row = make('button');
-    const strip = make('span');
-    row.setAttribute('aria-label', `${film.title} 재생`);
-    strip.style.backgroundImage = stripUrl(film);
-    row.append(make('span', '', film.title), strip);
-    row.addEventListener('click', event => {
-      const box = strip.getBoundingClientRect();
-      const part = event.detail && event.clientX >= box.left ? (event.clientX - box.left) / box.width : 0;
-      openFilm(films.indexOf(film), Math.min(part, .97) * film.duration);
-    });
-    get('colors').append(row);
-  });
-
   /* ---------- 작품 창 ---------- */
   const dialog = get('film-dialog');
   const video = get('film-video');
@@ -241,10 +223,19 @@
     player.classList.add('has-error');
     get('film-error').hidden = false;
   };
+  const volume = get('film-volume');
   const syncSound = () => {
-    get('film-sound').textContent = video.muted ? '소리 꺼짐' : '소리 켜짐';
-    get('film-sound').setAttribute('aria-pressed', !video.muted);
+    const level = video.muted ? 0 : Math.round(video.volume * 100);
+    volume.value = level;
+    volume.style.setProperty('--progress', `${level}%`);
+    volume.setAttribute('aria-valuetext', level ? `${level}%` : '소리 꺼짐');
+    player.classList.toggle('is-muted', !level);
+    get('film-sound').setAttribute('aria-label', level ? '소리 끄기' : '소리 켜기');
   };
+  // 아이폰은 웹에서 볼륨을 바꿀 수 없어(옆면 단추로만 조절) 막대를 숨깁니다.
+  const volumeTest = make('video');
+  volumeTest.volume = .5;
+  volume.hidden = volumeTest.volume !== .5;
   const syncPlay = () => {
     player.classList.toggle('is-playing', !video.paused);
     get('film-play').setAttribute('aria-label', video.paused ? '재생' : '일시정지');
@@ -279,7 +270,7 @@
     text.append(make('small', '', label), make('strong', '', film.title));
     button.replaceChildren(image, text);
   };
-  async function loadFilm(index, from = 0) {
+  async function loadFilm(index) {
     clearFilm();
     current = index;
     const film = films[index];
@@ -329,18 +320,17 @@
       if (filmRequest !== request) { URL.revokeObjectURL(url); return; }
       filmUrl = url;
       video.src = url;
-      if (from) video.currentTime = from;
       player.classList.remove('is-loading');
       if (!get('contact-dialog').open) playFilm();
     } catch (error) {
       if (filmRequest === request) showFilmError();
     }
   }
-  function openFilm(index, from = 0) {
+  function openFilm(index) {
     if (!dialog.open) dialog.showModal();
     document.body.classList.add('modal-open');
     heroLayer.pause();
-    loadFilm(index, from);
+    loadFilm(index);
     get('film-play').focus({preventScroll: true});
   }
   const move = step => loadFilm(films.indexOf(neighbour(step)));
@@ -361,7 +351,7 @@
   });
   // 단축키: 스페이스(재생·정지), 좌우(5초), F(전체화면). 단추나 재생바에 있을 때는 원래 동작을 따릅니다.
   dialog.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || !filmUrl) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || !filmUrl || event.target === volume) return;
     const onSeek = event.target === seek;
     if (event.key === ' ' && !event.target.closest('button,a')) toggle();
     else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') ) video.currentTime = Math.max(0, Math.min(video.duration || 0, video.currentTime + (event.key === 'ArrowRight' ? 5 : -5)));
@@ -370,7 +360,20 @@
     event.preventDefault();
   });
   get('film-retry').addEventListener('click', () => loadFilm(current));
-  get('film-sound').addEventListener('click', () => { video.muted = !video.muted; soundOn = !video.muted; syncSound(); });
+  get('film-sound').addEventListener('click', () => {
+    const silent = video.muted || !video.volume;
+    if (silent && !video.volume) video.volume = .5;
+    video.muted = !silent;
+    soundOn = silent;
+    syncSound();
+  });
+  volume.addEventListener('input', () => {
+    video.volume = volume.value / 100;
+    video.muted = !video.volume;
+    soundOn = !video.muted;
+    syncSound();
+  });
+  video.addEventListener('volumechange', syncSound);
   get('film-full').addEventListener('click', () => {
     if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
     else video.webkitEnterFullscreen?.();
