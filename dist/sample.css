@@ -25,9 +25,7 @@ ol{list-style:none}
 
 /* 첫 화면: 상영실 */
 .s-hero{padding:clamp(24px,3.6vh,44px) var(--s-pad) clamp(40px,6vh,72px)}
-.s-hero h1{font-size:clamp(33px,5.1vw,80px);font-weight:700;line-height:1.18;letter-spacing:-.045em}
-.s-hero h1 span{white-space:nowrap}
-.s-stage{display:grid;grid-template-columns:min(calc((100svh - 270px)*1.7778),74%) minmax(0,1fr);gap:clamp(20px,2.6vw,44px);margin-top:clamp(18px,2.8vh,34px)}
+.s-stage{display:grid;grid-template-columns:min(calc((100svh - 368px)*1.7778),74%) minmax(0,1fr);gap:clamp(20px,2.6vw,44px);margin-top:clamp(18px,2.8vh,34px)}
 .s-screen{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;background:#000;overflow:hidden}
 .s-screen img,.s-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .s-screen video{opacity:0;transition:opacity .7s linear}
@@ -52,7 +50,7 @@ ol{list-style:none}
 /* 작품: 자르지 않고 비율대로 한 줄 높이를 맞춘다 */
 .s-works{padding:0 var(--s-pad) clamp(80px,12vh,140px)}
 .s-works-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-bottom:26px}
-.s-works h2,.s-process h2{font-size:clamp(28px,3vw,44px);font-weight:700;letter-spacing:-.04em;line-height:1.3}
+.s-works h2,.s-process h2,.s-colors h2{font-size:clamp(28px,3vw,44px);font-weight:700;letter-spacing:-.04em;line-height:1.3}
 .s-filters{display:flex;flex-wrap:wrap;gap:8px}
 .s-filters button{min-height:44px;padding:0 16px;border:1px solid var(--room-line);border-radius:2px;background:none;color:var(--s-soft);font-size:15px;transition:transform .16s var(--s-ease),color .16s,border-color .16s}
 .s-filters button span{margin-left:7px;color:var(--room-muted);font-variant-numeric:tabular-nums}
@@ -72,17 +70,16 @@ ol{list-style:none}
 .s-card-tall small{display:block}
 .s-card:focus-visible{outline-offset:6px!important}
 
-.s-studio,.s-close{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px clamp(40px,7vw,120px);padding:clamp(72px,11vh,130px) var(--s-pad)}
-.s-studio{border-top:1px solid var(--room-line)}
-.s-studio h2,.s-close h2{font-size:clamp(32px,4.6vw,70px);font-weight:700;line-height:1.24;letter-spacing:-.05em}
-.s-studio p{max-width:30em;font-size:clamp(17px,1.35vw,20px);line-height:1.8}
-.s-studio dl{margin-top:32px}
-.s-studio dl div{display:flex;gap:20px;padding:13px 0;border-top:1px solid var(--room-line)}
+.s-close{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px clamp(40px,7vw,120px);padding:clamp(72px,11vh,130px) var(--s-pad)}
+.s-studio{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px clamp(40px,7vw,120px)}
+.s-studio h1,.s-close h2{margin:0;font-size:clamp(32px,4.6vw,70px);font-weight:700;line-height:1.24;letter-spacing:-.05em}
+.s-studio p{max-width:30em;font-size:clamp(16px,1.35vw,20px);line-height:1.7}
+.s-studio dl{margin-top:16px}
+.s-studio dl div{display:flex;gap:20px;padding:9px 0;border-top:1px solid var(--room-line)}
 .s-studio dt{flex:0 0 8em;color:var(--room-muted)}
 .s-studio dd{font-weight:600}
 
-.s-colors{grid-column:1/-1;padding-top:clamp(20px,4vh,48px)}
-.s-colors h3{font-size:22px;font-weight:700;line-height:1.5}
+.s-colors{padding:clamp(64px,9vh,110px) var(--s-pad);border-top:1px solid var(--room-line)}
 .s-colors p{max-width:none;margin:4px 0 22px;color:var(--s-soft);font-size:16px}
 .s-colors button{display:grid;grid-template-columns:10em minmax(0,1fr);align-items:center;gap:20px;width:100%;height:52px;padding:0;background:none;text-align:left;font-size:16px;color:var(--s-soft);transition:color .16s}
 .s-colors button span:last-child{height:52px;image-rendering:pixelated;background-size:100% 100%;transform:scaleY(.8);transition:transform .24s var(--s-ease);cursor:crosshair}
@@ -119,14 +116,12 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
 .s-controls .i-line{fill:none;stroke:currentColor;stroke-width:1.8}
 .s-controls .i-pause,.is-playing .s-controls .i-play{display:none}
 .is-playing .s-controls .i-pause{display:block}
-.s-seek{position:relative;flex:1;min-width:60px;height:44px}
-.s-seek::before{content:"";position:absolute;inset:13px 0;background-image:var(--strip);background-size:100% 100%;image-rendering:pixelated}
-.s-seek i{position:absolute;inset:13px 0 13px var(--at,0%);background:#0d100d80;border:solid #ffffff52;border-width:1px 1px 1px 0}
-.s-seek input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
-.s-seek input::-webkit-slider-runnable-track{height:44px;background:none}
-.s-seek input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:30px;margin-top:7px;background:var(--room-lime);border-radius:1px}
-.s-seek input::-moz-range-track{height:44px;background:none}
-.s-seek input::-moz-range-thumb{width:6px;height:30px;border:0;border-radius:1px;background:var(--room-lime)}
+/* 재생바: 지금 홈페이지(screening.css의 #seek)와 같은 모양 */
+.s-seek{--progress:0%;flex:1;min-width:60px;height:44px;margin:0;border:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:none}
+.s-seek::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--room-lime) var(--progress),#8a938344 var(--progress))}
+.s-seek::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:14px;margin-top:-6px;border-radius:0;background:var(--room-lime)}
+.s-seek::-moz-range-track{height:2px;background:linear-gradient(to right,var(--room-lime) var(--progress),#8a938344 var(--progress))}
+.s-seek::-moz-range-thumb{width:8px;height:14px;border:0;border-radius:0;background:var(--room-lime)}
 .s-ended{position:absolute;inset:auto 0 0;display:flex;background:var(--room-bg)}
 .s-ended button{flex:1;min-width:0;min-height:56px;padding:8px 16px;background:var(--room-ink);color:var(--room-bg);font-weight:700}
 .s-ended button+button{background:var(--room-lime)}
@@ -185,7 +180,6 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
   .s-nav a[href="#process"]{display:none}
   .s-ask{padding:0 15px;font-size:15px}
   .s-ask-large{padding:0 26px;font-size:17px}
-  .s-hero h1 span{display:block}
   .s-play{width:52px;height:52px}
   .s-programme strong{font-size:17px}
   .s-programme li button{min-height:48px;padding:9px 0}

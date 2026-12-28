@@ -11,11 +11,11 @@
   <link rel="preload" href="fonts/notosanskr-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="shared.css?v=1">
   <link rel="stylesheet" href="screening.css?v=53">
-  <link rel="stylesheet" href="sample.css?v=8">
+  <link rel="stylesheet" href="sample.css?v=10">
   <script src="sample-back.js?v=1" defer></script>
   <script src="portfolio.js?v=7" defer></script>
   <script src="screening-data.js?v=45" defer></script>
-  <script src="sample.js?v=6" defer></script>
+  <script src="sample.js?v=7" defer></script>
 </head>
 <body data-style="screening" data-portfolio>
   <a class="s-skip" href="#works">작품 목록으로 바로가기</a>
@@ -32,7 +32,16 @@
 
   <main id="top">
     <section class="s-hero" aria-labelledby="s-title">
-      <h1 id="s-title">두 사람이 만드는 <span>시네마틱 AI 광고</span></h1>
+      <div class="s-studio" id="studio">
+        <h1 id="s-title">영화와 무대의 미술에서<br>출발한 두 사람.</h1>
+        <div>
+          <p>기획부터 연출, 편집까지 직접 하며, 장면의 공간과 색까지 설계한 시네마틱 AI 광고를 만듭니다.</p>
+          <dl>
+            <div><dt>주력</dt><dd>시네마틱 AI 광고</dd></div>
+            <div><dt>함께 만드는 것</dt><dd>숏폼, 릴스, 영화</dd></div>
+          </dl>
+        </div>
+      </div>
       <div class="s-stage">
         <button class="s-screen" id="hero-open">
           <img id="hero-poster" src="assets/posters/ad-ollo-baby-asleep.jpg" alt="" width="1280" height="720">
@@ -60,20 +69,10 @@
       <div class="s-wall" id="wall"></div>
     </section>
 
-    <section class="s-studio" id="studio" aria-labelledby="studio-title">
-      <h2 id="studio-title">영화와 무대의 미술에서<br>출발한 두 사람.</h2>
-      <div>
-        <p>기획부터 연출, 편집까지 직접 하며, 장면의 공간과 색까지 설계한 시네마틱 AI 광고를 만듭니다.</p>
-        <dl>
-          <div><dt>주력</dt><dd>시네마틱 AI 광고</dd></div>
-          <div><dt>함께 만드는 것</dt><dd>숏폼, 릴스, 영화</dd></div>
-        </dl>
-      </div>
-      <div class="s-colors">
-        <h3>작품마다 정한 색</h3>
-        <p>영상의 처음부터 끝까지 색을 왼쪽에서 오른쪽으로 펼쳤습니다. 띠를 누르면 그 장면부터 재생합니다.</p>
-        <div id="colors"></div>
-      </div>
+    <section class="s-colors" aria-labelledby="colors-title">
+      <h2 id="colors-title">작품마다 정한 색</h2>
+      <p>영상의 처음부터 끝까지 색을 왼쪽에서 오른쪽으로 펼쳤습니다. 띠를 누르면 그 장면부터 재생합니다.</p>
+      <div id="colors"></div>
     </section>
 
     <section class="s-process" id="process" aria-labelledby="process-title">
@@ -114,7 +113,7 @@
         </div>
         <div class="s-controls">
           <button id="film-play" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12.5-7.5z"/><path class="i-pause" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
-          <div class="s-seek" id="film-strip"><i></i><input id="film-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="재생 위치"></div>
+          <input class="s-seek" id="film-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="재생 위치">
           <span class="s-time" id="film-time">00:00 / 00:00</span>
           <button id="film-sound" aria-pressed="true">소리 켜짐</button>
           <button id="film-full" aria-label="전체화면으로 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-line" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>

@@ -252,7 +252,7 @@
   const syncTime = () => {
     const length = video.duration || films[current].duration;
     if (!dragging) seek.value = Math.round(video.currentTime / length * 1000);
-    get('film-strip').style.setProperty('--at', `${seek.value / 10}%`);
+    seek.style.setProperty('--progress', `${seek.value / 10}%`);
     seek.setAttribute('aria-valuetext', `${clock(video.currentTime)}, 전체 ${clock(length)}`);
     get('film-time').textContent = `${clock(video.currentTime)} / ${clock(length)}`;
   };
@@ -300,7 +300,6 @@
       row.append(make('dt', '', name), make('dd', '', value));
       return row;
     }));
-    get('film-strip').style.setProperty('--strip', stripUrl(film));
     get('film-ended').hidden = true;
     player.classList.remove('has-ended');
     fillMove(get('film-prev'), '이전 작품', neighbour(-1));
