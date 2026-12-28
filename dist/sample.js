@@ -6,6 +6,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const clock = value => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
   const fileName = film => film.video.split('/').pop();
+  const slug = film => fileName(film).replace('.mp4', '');
   const groupTitle = film => groups.find(group => group.id === film.group)?.title || '';
   // 공개 서버가 영상 부분 요청(Range)을 지원하지 않아, 파일을 받은 뒤 Blob 주소로 재생합니다(지금 홈페이지의 prepareVideo와 같은 이유).
   const fetchBlobUrl = async (url, signal) => {
@@ -28,9 +29,11 @@
   /* ---------- 첫 화면: 대표작 5편이 8초씩 돌아갑니다 ---------- */
   const heroFilms = ['한 바퀴 더', '맞바람', 'Stay in the day.', '할아버지는 다 된대.', '이름대로'].map(title => films.find(film => film.title === title)).filter(Boolean);
   const heroScreen = get('hero-open');
-  const heroVideo = get('hero-video');
+  const heroLayers = [...heroScreen.querySelectorAll('video')];
   const heroPoster = get('hero-poster');
   const heroMotion = get('hero-motion');
+  const heroClip = index => `clips/hero/${fileName(heroFilms[(index + heroFilms.length) % heroFilms.length])}`;
+  let heroLayer = heroLayers[0];
   let heroIndex = 0;
   let heroPaused = calm.matches;
   let heroVisible = true;
@@ -46,46 +49,64 @@
   });
   const heroButtons = [...get('hero-list').querySelectorAll('button')];
   function playHero() {
-    const allowed = !heroPaused && heroVisible && !document.querySelector('dialog[open]');
-    if (allowed) heroVideo.play().catch(() => {});
-    else heroVideo.pause();
+    if (!heroPaused && heroVisible && heroLayer.src && !document.querySelector('dialog[open]')) heroLayer.play().catch(() => {});
+    else heroLayer.pause();
   }
+  // 두 겹을 번갈아 써서 다음 작품이 준비된 뒤에 천천히 겹쳐 바뀝니다.
   function showHero(index) {
     heroIndex = (index + heroFilms.length) % heroFilms.length;
     const film = heroFilms[heroIndex];
-    heroScreen.classList.remove('is-moving');
-    heroPoster.src = film.poster;
     heroScreen.setAttribute('aria-label', `${film.title} 전체 영상 보기`);
     heroButtons.forEach((button, i) => {
       button.setAttribute('aria-current', i === heroIndex);
       button.querySelector('i').style.transform = '';
     });
-    if (heroPaused) { heroVideo.removeAttribute('src'); return; }
-    heroVideo.pause();
-    clipUrl(`clips/hero/${fileName(film)}`).then(url => {
+    if (heroPaused) {
+      heroPoster.src = film.poster;
+      heroLayers.forEach(layer => { layer.pause(); layer.classList.remove('is-on'); });
+      return;
+    }
+    clipUrl(heroClip(heroIndex)).then(url => {
       if (heroFilms[heroIndex] !== film || heroPaused) return;
-      heroVideo.src = url;
+      heroLayer = heroLayers.find(layer => layer !== heroLayer);
+      heroLayer.src = url;
       playHero();
+      clipUrl(heroClip(heroIndex + 1)).catch(() => {});
     }).catch(() => {});
   }
-  heroVideo.addEventListener('playing', () => heroScreen.classList.add('is-moving'));
-  heroVideo.addEventListener('timeupdate', () => {
-    if (heroVideo.duration) heroButtons[heroIndex].querySelector('i').style.transform = `scaleX(${heroVideo.currentTime / heroVideo.duration})`;
+  heroLayers.forEach(layer => {
+    layer.addEventListener('playing', () => {
+      if (layer !== heroLayer) return;
+      heroLayers.forEach(other => { other.classList.toggle('is-on', other === layer); if (other !== layer) other.pause(); });
+    });
+    layer.addEventListener('timeupdate', () => {
+      if (layer === heroLayer && layer.duration) heroButtons[heroIndex].querySelector('i').style.transform = `scaleX(${layer.currentTime / layer.duration})`;
+    });
+    layer.addEventListener('ended', () => { if (layer === heroLayer) showHero(heroIndex + 1); });
   });
-  heroVideo.addEventListener('ended', () => showHero(heroIndex + 1));
-  const labelMotion = () => {
-    heroMotion.textContent = heroPaused ? '화면 움직이기' : '화면 멈추기';
-    heroMotion.setAttribute('aria-pressed', heroPaused);
-  };
+  const labelMotion = () => { heroMotion.textContent = heroPaused ? '화면 움직이기' : '화면 멈추기'; };
   heroMotion.addEventListener('click', () => {
     heroPaused = !heroPaused;
     labelMotion();
-    if (!heroPaused && !heroVideo.src) showHero(heroIndex);
+    if (!heroPaused && !heroLayer.classList.contains('is-on')) showHero(heroIndex);
     else playHero();
   });
   heroScreen.addEventListener('click', () => openFilm(films.indexOf(heroFilms[heroIndex])));
   new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; playHero(); }, {threshold: .25}).observe(heroScreen);
   labelMotion();
+
+  // 지금 보고 있는 구역을 메뉴에 표시합니다.
+  const navLinks = [...document.querySelectorAll('.s-nav a')];
+  const markNav = () => {
+    const line = innerHeight * .4;
+    const here = navLinks.find(link => {
+      const box = document.querySelector(link.hash).getBoundingClientRect();
+      return box.top <= line && box.bottom > line;
+    });
+    navLinks.forEach(link => link.setAttribute('aria-current', link === here));
+  };
+  let navFrame = 0;
+  addEventListener('scroll', () => { if (!navFrame) navFrame = requestAnimationFrame(() => { navFrame = 0; markNav(); }); }, {passive: true});
 
   /* ---------- 작품 목록: 자르지 않고 한 줄 높이를 맞춥니다 ---------- */
   const wall = get('wall');
@@ -103,7 +124,7 @@
     image.loading = 'lazy';
     frame.append(image);
     const text = make('span', 's-card-text');
-    text.append(make('strong', '', film.title), make('small', '', clock(film.duration)));
+    text.append(make('strong', '', film.title), make('small', '', clock(film.duration)), make('p', '', film.description));
     card.append(frame, text);
     // 마우스를 올리면 소리 없는 4초 장면이 나옵니다(올렸을 때만 받음).
     let clip;
@@ -162,6 +183,7 @@
     wall.replaceChildren(...shown.map(film => cards.get(film)));
     get('filters').querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', button.dataset.group === id));
     layoutWall();
+    if (!calm.matches) wall.animate([{opacity: .2}, {opacity: 1}], {duration: 220, easing: 'ease-out'});
   }
   [{id: 'all', title: '전체'}, ...groups].forEach(group => {
     const count = group.id === 'all' ? films.length : films.filter(film => film.group === group.id).length;
@@ -175,6 +197,24 @@
   showGroup(activeGroup);
   let wallWidth = 0;
   new ResizeObserver(() => { if (wall.clientWidth !== wallWidth) { wallWidth = wall.clientWidth; layoutWall(); } }).observe(wall);
+
+  /* ---------- 작품의 색: 누른 지점부터 재생 ---------- */
+  const stripUrl = film => `url("colors/${slug(film)}.png")`;
+  ['한 바퀴 더', '맞바람', 'Stay in the day.', '이름대로', '먼저 일어선 사람', 'HALB SCHATTEN', '햇반 30주년', '볕결에너지'].forEach(title => {
+    const film = films.find(item => item.title === title);
+    if (!film) return;
+    const row = make('button');
+    const strip = make('span');
+    row.setAttribute('aria-label', `${film.title} 재생`);
+    strip.style.backgroundImage = stripUrl(film);
+    row.append(make('span', '', film.title), strip);
+    row.addEventListener('click', event => {
+      const box = strip.getBoundingClientRect();
+      const part = event.detail && event.clientX >= box.left ? (event.clientX - box.left) / box.width : 0;
+      openFilm(films.indexOf(film), Math.min(part, .97) * film.duration);
+    });
+    get('colors').append(row);
+  });
 
   /* ---------- 작품 창 ---------- */
   const dialog = get('film-dialog');
@@ -212,6 +252,7 @@
   const syncTime = () => {
     const length = video.duration || films[current].duration;
     if (!dragging) seek.value = Math.round(video.currentTime / length * 1000);
+    get('film-strip').style.setProperty('--at', `${seek.value / 10}%`);
     seek.setAttribute('aria-valuetext', `${clock(video.currentTime)}, 전체 ${clock(length)}`);
     get('film-time').textContent = `${clock(video.currentTime)} / ${clock(length)}`;
   };
@@ -226,7 +267,19 @@
       video.play().catch(() => {});
     }
   }
-  async function loadFilm(index) {
+  const neighbour = step => {
+    const list = shown.includes(films[current]) && shown.length > 1 ? shown : films;
+    return list[(list.indexOf(films[current]) + step + list.length) % list.length];
+  };
+  const fillMove = (button, label, film) => {
+    const image = make('img');
+    image.src = film.poster;
+    image.alt = '';
+    const text = make('span');
+    text.append(make('small', '', label), make('strong', '', film.title));
+    button.replaceChildren(image, text);
+  };
+  async function loadFilm(index, from = 0) {
     clearFilm();
     current = index;
     const film = films[index];
@@ -235,8 +288,25 @@
     dialog.style.setProperty('--film-aspect', film.aspect);
     get('film-body').classList.toggle('is-tall', film.aspect < 1);
     get('film-title').textContent = film.title;
-    get('film-meta').textContent = `${groupTitle(film)}, ${clock(film.duration)}, ${film.aspectLabel || '4:3'}, ${film.roles.join('/')}`;
-    get('film-about').textContent = film.about || film.description;
+    // 소개 글은 그대로 두고, 첫 줄(「슬로건」)과 끝 줄(조우프로덕션 ㅣ ...)만 따로 보여 줍니다.
+    const lines = (film.about || film.description).split('\n');
+    get('film-lead').textContent = /^「.*」$/.test(lines[0]) ? lines.shift() : '';
+    get('film-sign').textContent = /^조우프로덕션/.test(lines.at(-1)) ? lines.pop() : '';
+    get('film-about').textContent = lines.join('\n').trim();
+    ['film-lead', 'film-sign', 'film-about'].forEach(id => { get(id).hidden = !get(id).textContent; });
+    get('film-meta').replaceChildren(...[['분류', groupTitle(film)], ['길이', clock(film.duration)], ['비율', film.aspectLabel || '4:3'], ['작업', film.roles.join(', ')]].map(([name, value]) => {
+      const row = make('div');
+      row.append(make('dt', '', name), make('dd', '', value));
+      return row;
+    }));
+    get('film-strip').style.setProperty('--strip', stripUrl(film));
+    get('film-ended').hidden = true;
+    player.classList.remove('has-ended');
+    fillMove(get('film-prev'), '이전 작품', neighbour(-1));
+    fillMove(get('film-next'), '다음 작품', neighbour(1));
+    get('film-onward').textContent = `다음 작품: ${neighbour(1).title}`;
+    get('film-copy').textContent = '작품 링크 복사';
+    setTimeout(() => { if (dialog.open && films[current] === film) history.replaceState(history.state, '', `?film=${slug(film)}`); });
     const links = channels.find(channel => channel.title === groupTitle(film))?.links || [];
     get('film-links').hidden = !links.length;
     get('film-links').replaceChildren(...links.map(link => {
@@ -259,29 +329,46 @@
       if (filmRequest !== request) { URL.revokeObjectURL(url); return; }
       filmUrl = url;
       video.src = url;
+      if (from) video.currentTime = from;
       player.classList.remove('is-loading');
       if (!get('contact-dialog').open) playFilm();
     } catch (error) {
       if (filmRequest === request) showFilmError();
     }
   }
-  function openFilm(index) {
+  function openFilm(index, from = 0) {
     if (!dialog.open) dialog.showModal();
     document.body.classList.add('modal-open');
-    heroVideo.pause();
-    loadFilm(index);
+    heroLayer.pause();
+    loadFilm(index, from);
     get('film-play').focus({preventScroll: true});
   }
-  const move = step => {
-    const list = shown.includes(films[current]) ? shown : films;
-    loadFilm(films.indexOf(list[(list.indexOf(films[current]) + step + list.length) % list.length]));
-  };
+  const move = step => loadFilm(films.indexOf(neighbour(step)));
   const toggle = () => !filmUrl ? undefined : video.paused ? playFilm() : video.pause();
   get('film-play').addEventListener('click', toggle);
   get('film-big-play').addEventListener('click', toggle);
   video.addEventListener('click', toggle);
   get('film-prev').addEventListener('click', () => move(-1));
   get('film-next').addEventListener('click', () => move(1));
+  get('film-onward').addEventListener('click', () => { move(1); get('film-play').focus({preventScroll: true}); });
+  get('film-again').addEventListener('click', () => { video.currentTime = 0; playFilm(); get('film-play').focus({preventScroll: true}); });
+  video.addEventListener('ended', () => { if (!document.fullscreenElement) { get('film-ended').hidden = false; player.classList.add('has-ended'); } });
+  ['play', 'seeking'].forEach(name => video.addEventListener(name, () => { get('film-ended').hidden = true; player.classList.remove('has-ended'); }));
+  get('film-copy').addEventListener('click', async () => {
+    const link = `${location.origin}${location.pathname}?film=${slug(films[current])}`;
+    try { await navigator.clipboard.writeText(link); get('film-copy').textContent = '복사했습니다'; }
+    catch { get('film-copy').textContent = '주소창의 주소를 복사해 주세요'; }
+  });
+  // 단축키: 스페이스(재생·정지), 좌우(5초), F(전체화면). 단추나 재생바에 있을 때는 원래 동작을 따릅니다.
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !filmUrl) return;
+    const onSeek = event.target === seek;
+    if (event.key === ' ' && !event.target.closest('button,a')) toggle();
+    else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') ) video.currentTime = Math.max(0, Math.min(video.duration || 0, video.currentTime + (event.key === 'ArrowRight' ? 5 : -5)));
+    else if (event.key.toLowerCase() === 'f' && !onSeek) get('film-full').click();
+    else return;
+    event.preventDefault();
+  });
   get('film-retry').addEventListener('click', () => loadFilm(current));
   get('film-sound').addEventListener('click', () => { video.muted = !video.muted; soundOn = !video.muted; syncSound(); });
   get('film-full').addEventListener('click', () => {
@@ -324,4 +411,11 @@
   });
 
   showHero(0);
+  markNav();
+  // 작품 링크(?film=이름)로 들어오면 그 작품을 바로 엽니다.
+  const wantedFilm = films.findIndex(film => slug(film) === new URLSearchParams(location.search).get('film'));
+  if (wantedFilm >= 0) {
+    history.replaceState(null, '', location.pathname);
+    openFilm(wantedFilm);
+  }
 })();

@@ -8,12 +8,13 @@
   <meta name="description" content="두 사람이 만드는 시네마틱 AI 광고. 조우 프로덕션.">
   <meta name="theme-color" content="#090b09">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/notosanskr-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="shared.css?v=1">
   <link rel="stylesheet" href="screening.css?v=53">
-  <link rel="stylesheet" href="sample.css?v=5">
+  <link rel="stylesheet" href="sample.css?v=7">
   <script src="portfolio.js?v=7" defer></script>
   <script src="screening-data.js?v=45" defer></script>
-  <script src="sample.js?v=3" defer></script>
+  <script src="sample.js?v=4" defer></script>
 </head>
 <body data-style="screening" data-portfolio>
   <a class="s-skip" href="#works">작품 목록으로 바로가기</a>
@@ -34,14 +35,15 @@
       <div class="s-stage">
         <button class="s-screen" id="hero-open">
           <img id="hero-poster" src="assets/posters/ad-ollo-baby-asleep.jpg" alt="" width="1280" height="720">
-          <video id="hero-video" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <video muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <video muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
           <span class="s-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
         </button>
         <div class="s-programme">
           <ol id="hero-list" aria-label="대표 작품"></ol>
           <div class="s-hero-actions">
             <a class="s-line-button" href="#works">작품 모두 보기</a>
-            <button class="s-text-button" id="hero-motion" aria-pressed="false">화면 멈추기</button>
+            <button class="s-text-button" id="hero-motion">화면 멈추기</button>
           </div>
         </div>
       </div>
@@ -64,6 +66,11 @@
           <div><dt>주력</dt><dd>시네마틱 AI 광고</dd></div>
           <div><dt>함께 만드는 것</dt><dd>숏폼, 릴스, 영화</dd></div>
         </dl>
+      </div>
+      <div class="s-colors">
+        <h3>작품마다 정한 색</h3>
+        <p>영상의 처음부터 끝까지 색을 왼쪽에서 오른쪽으로 펼쳤습니다. 띠를 누르면 그 장면부터 재생합니다.</p>
+        <div id="colors"></div>
       </div>
     </section>
 
@@ -99,12 +106,13 @@
         <div class="s-frame" id="film-frame">
           <video id="film-video" playsinline preload="metadata"></video>
           <button class="s-big-play" id="film-big-play" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+          <div class="s-ended" id="film-ended" hidden><button id="film-again">다시 보기</button><button id="film-onward"></button></div>
           <p class="s-loading" role="status">영상을 불러오는 중</p>
           <p class="s-film-error" id="film-error" role="alert" hidden>영상을 불러오지 못했습니다. <button id="film-retry">다시 시도</button></p>
         </div>
         <div class="s-controls">
           <button id="film-play" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12.5-7.5z"/><path class="i-pause" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
-          <input id="film-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="재생 위치">
+          <div class="s-seek" id="film-strip"><i></i><input id="film-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="재생 위치"></div>
           <span class="s-time" id="film-time">00:00 / 00:00</span>
           <button id="film-sound" aria-pressed="true">소리 켜짐</button>
           <button id="film-full" aria-label="전체화면으로 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-line" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
@@ -112,16 +120,19 @@
       </div>
       <div class="s-film-copy">
         <h2 id="film-title"></h2>
-        <p class="s-film-meta" id="film-meta"></p>
+        <p class="s-film-lead" id="film-lead"></p>
         <p class="s-film-about" id="film-about"></p>
+        <p class="s-film-sign" id="film-sign"></p>
         <p class="s-film-links" id="film-links" hidden></p>
         <div class="s-film-actions">
           <button class="s-ask s-ask-large" id="film-ask" data-contact>이런 영상 문의하기</button>
-          <div class="s-film-move">
-            <button id="film-prev">이전 작품</button>
-            <button id="film-next">다음 작품</button>
-          </div>
+          <button class="s-line-button" id="film-copy">작품 링크 복사</button>
+          <dl id="film-meta"></dl>
         </div>
+      </div>
+      <div class="s-film-move">
+        <button id="film-prev"></button>
+        <button id="film-next"></button>
       </div>
     </div>
   </dialog>
