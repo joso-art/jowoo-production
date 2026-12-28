@@ -38,7 +38,7 @@ ol{list-style:none}
 .s-layer-previz .s-tag{left:var(--s-pad)}
 .s-copy{position:absolute;inset:auto var(--s-pad) clamp(28px,5vh,52px);z-index:1;display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);align-items:end;gap:20px clamp(24px,3vw,56px)}
 .s-head{padding-bottom:82px}
-.s-copy :is(h1,.s-title){margin:0;white-space:nowrap;font-size:clamp(25px,3.72vw,70px);font-weight:700;line-height:1.2;letter-spacing:-.05em}
+.s-copy :is(h1,.s-title){margin:0;text-indent:-.5em;white-space:nowrap;font-size:clamp(25px,3.72vw,70px);font-weight:700;line-height:1.2;letter-spacing:-.05em}
 .s-copy .s-lead{margin-top:14px;font-size:clamp(18px,1.7vw,26px);font-weight:600;line-height:1.5}
 .s-copy .s-from{margin-bottom:6px;font-weight:700}
 .s-copy p{max-width:30em;font-size:clamp(16px,1.3vw,20px);line-height:1.7}
