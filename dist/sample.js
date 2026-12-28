@@ -26,74 +26,72 @@
     return node;
   };
 
-  /* ---------- 첫 화면: 대표작 5편이 8초씩 돌아갑니다 ---------- */
-  const heroFilms = ['한 바퀴 더', '맞바람', 'Stay in the day.', '할아버지는 다 된대.', '이름대로'].map(title => films.find(film => film.title === title)).filter(Boolean);
-  const heroScreen = get('hero-open');
-  const heroLayers = [...heroScreen.querySelectorAll('video')];
-  const heroPoster = get('hero-poster');
-  const heroMotion = get('hero-motion');
-  const heroClip = index => `clips/hero/${fileName(heroFilms[(index + heroFilms.length) % heroFilms.length])}`;
-  let heroLayer = heroLayers[0];
-  let heroIndex = 0;
-  let heroPaused = calm.matches;
-  let heroVisible = true;
-  heroFilms.forEach((film, index) => {
-    const item = make('li');
-    const button = make('button');
-    const line = make('strong');
-    line.append(make('span', '', film.title), make('time', '', clock(film.duration)));
-    button.append(make('i'), line, make('p', '', film.description));
-    button.addEventListener('click', () => index === heroIndex ? openFilm(films.indexOf(film)) : showHero(index));
-    item.append(button);
-    get('hero-list').append(item);
-  });
-  const heroButtons = [...get('hero-list').querySelectorAll('button')];
-  function playHero() {
-    if (!heroPaused && heroVisible && heroLayer.src && !document.querySelector('dialog[open]')) heroLayer.play().catch(() => {});
-    else heroLayer.pause();
+  /* ---------- 첫 화면: 「맞바람」 프리비즈와 완성 장면을 밀어서 비교 ---------- */
+  const compare = get('compare');
+  const compareLine = get('compare-line');
+  let comparing = false;
+  let compareStart = null;
+  // 글씨를 프리비즈 층에도 똑같이 깔아서, 경계선을 따라 글씨색이 갈립니다.
+  const copyTwin = get('studio').cloneNode(true);
+  copyTwin.querySelectorAll('[id]').forEach(item => item.removeAttribute('id'));
+  copyTwin.removeAttribute('id');
+  const twinTitle = make('div', 's-title');
+  twinTitle.append(...copyTwin.querySelector('h1').childNodes);
+  copyTwin.querySelector('h1').replaceWith(twinTitle);
+  get('compare-previz').append(copyTwin);
+  function setCompare(value) {
+    const at = Math.max(0, Math.min(100, value));
+    compare.style.setProperty('--at', `${at}%`);
+    compareLine.setAttribute('aria-valuenow', Math.round(at));
+    compareLine.setAttribute('aria-valuetext', `프리비즈 ${Math.round(at)}%, 완성 장면 ${100 - Math.round(at)}%`);
   }
-  // 두 겹을 번갈아 써서 다음 작품이 준비된 뒤에 천천히 겹쳐 바뀝니다.
-  function showHero(index) {
-    heroIndex = (index + heroFilms.length) % heroFilms.length;
-    const film = heroFilms[heroIndex];
-    heroScreen.setAttribute('aria-label', `${film.title} 전체 영상 보기`);
-    heroButtons.forEach((button, i) => {
-      button.setAttribute('aria-current', i === heroIndex);
-      button.querySelector('i').style.transform = '';
-    });
-    if (heroPaused) {
-      heroPoster.src = film.poster;
-      heroLayers.forEach(layer => { layer.pause(); layer.classList.remove('is-on'); });
-      return;
+  const compareTo = event => {
+    const box = compare.getBoundingClientRect();
+    setCompare((event.clientX - box.left) / box.width * 100);
+  };
+  const stopIntro = () => compare.classList.remove('is-intro');
+  compare.addEventListener('pointerdown', event => {
+    if (event.button || event.target.closest('button,a')) return;
+    stopIntro();
+    // 손가락은 위아래로 넘기는 중일 수 있어, 손잡이를 잡았거나 옆으로 움직일 때만 선을 옮깁니다.
+    compareStart = {x: event.clientX, y: event.clientY};
+    if (event.pointerType === 'mouse' || event.target.closest('.s-line')) {
+      comparing = true;
+      compareTo(event);
+      compare.setPointerCapture(event.pointerId);
     }
-    clipUrl(heroClip(heroIndex)).then(url => {
-      if (heroFilms[heroIndex] !== film || heroPaused) return;
-      heroLayer = heroLayers.find(layer => layer !== heroLayer);
-      heroLayer.src = url;
-      playHero();
-      clipUrl(heroClip(heroIndex + 1)).catch(() => {});
-    }).catch(() => {});
+  });
+  compare.addEventListener('pointermove', event => {
+    if (!comparing && compareStart && event.pointerType !== 'mouse') {
+      const x = Math.abs(event.clientX - compareStart.x);
+      if (x > 8 && x > Math.abs(event.clientY - compareStart.y)) comparing = true;
+    }
+    if (comparing) compareTo(event);
+  });
+  ['pointerup', 'pointercancel'].forEach(name => compare.addEventListener(name, () => { comparing = false; compareStart = null; }));
+  compareLine.addEventListener('keydown', event => {
+    const now = Number(compareLine.getAttribute('aria-valuenow'));
+    const next = {ArrowLeft: now - 5, ArrowDown: now - 5, ArrowRight: now + 5, ArrowUp: now + 5, Home: 0, End: 100}[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    stopIntro();
+    setCompare(next);
+  });
+  get('compare-film').addEventListener('click', () => openFilm(films.findIndex(film => film.title === '맞바람')));
+  // 경계선이 사람 한가운데에서 멈추게 합니다(사람은 원본의 62% 지점, 세로 화면에서는 가운데로 맞춤).
+  const compareRest = matchMedia('(max-aspect-ratio: 1/1)').matches ? 50 : 61;
+  setCompare(compareRest);
+  // 처음 한 번: 프리비즈가 가득 찬 화면에서 완성 장면이 밀려 들어옵니다.
+  if (!calm.matches) {
+    const images = [...compare.querySelectorAll('img')];
+    setCompare(100);
+    Promise.all(images.map(image => image.decode().catch(() => {}))).then(() => {
+      if (comparing || compareLine.getAttribute('aria-valuenow') !== '100') return;
+      compare.classList.add('is-intro');
+      requestAnimationFrame(() => setCompare(compareRest));
+      setTimeout(stopIntro, 1800);
+    });
   }
-  heroLayers.forEach(layer => {
-    layer.addEventListener('playing', () => {
-      if (layer !== heroLayer) return;
-      heroLayers.forEach(other => { other.classList.toggle('is-on', other === layer); if (other !== layer) other.pause(); });
-    });
-    layer.addEventListener('timeupdate', () => {
-      if (layer === heroLayer && layer.duration) heroButtons[heroIndex].querySelector('i').style.transform = `scaleX(${layer.currentTime / layer.duration})`;
-    });
-    layer.addEventListener('ended', () => { if (layer === heroLayer) showHero(heroIndex + 1); });
-  });
-  const labelMotion = () => { heroMotion.textContent = heroPaused ? '화면 움직이기' : '화면 멈추기'; };
-  heroMotion.addEventListener('click', () => {
-    heroPaused = !heroPaused;
-    labelMotion();
-    if (!heroPaused && !heroLayer.classList.contains('is-on')) showHero(heroIndex);
-    else playHero();
-  });
-  heroScreen.addEventListener('click', () => openFilm(films.indexOf(heroFilms[heroIndex])));
-  new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; playHero(); }, {threshold: .25}).observe(heroScreen);
-  labelMotion();
 
   // 지금 보고 있는 구역을 메뉴에 표시합니다.
   const navLinks = [...document.querySelectorAll('.s-nav a')];
@@ -329,7 +327,6 @@
   function openFilm(index) {
     if (!dialog.open) dialog.showModal();
     document.body.classList.add('modal-open');
-    heroLayer.pause();
     loadFilm(index);
     get('film-play').focus({preventScroll: true});
   }
@@ -394,7 +391,6 @@
   });
   dialog.addEventListener('close', () => {
     clearFilm();
-    playHero();
   });
   // 작품을 보다가 문의하면 문의 창이 위에 열리고, 어떤 작품을 보고 있었는지 적어 둡니다.
   get('film-ask').addEventListener('click', () => {
@@ -410,10 +406,8 @@
   });
   get('contact-dialog').addEventListener('close', () => {
     if (dialog.open) document.body.classList.add('modal-open');
-    else playHero();
   });
 
-  showHero(0);
   markNav();
   // 작품 링크(?film=이름)로 들어오면 그 작품을 바로 엽니다.
   const wantedFilm = films.findIndex(film => slug(film) === new URLSearchParams(location.search).get('film'));

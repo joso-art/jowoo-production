@@ -23,29 +23,38 @@ ol{list-style:none}
 .s-ask:active,.s-line-button:active,.s-filters button:active{transform:scale(.97)}
 .s-ask-large{min-height:56px;padding:0 30px;font-size:18px}
 
-/* 첫 화면: 상영실 */
-.s-hero{padding:clamp(24px,3.6vh,44px) var(--s-pad) clamp(40px,6vh,72px)}
-.s-stage{display:grid;grid-template-columns:min(calc((100svh - 368px)*1.7778),74%) minmax(0,1fr);gap:clamp(20px,2.6vw,44px);margin-top:clamp(18px,2.8vh,34px)}
-.s-screen{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;background:#000;overflow:hidden}
-.s-screen img,.s-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.s-screen video{opacity:0;transition:opacity .7s linear}
-.s-screen video.is-on{opacity:1}
-.s-play{position:absolute;left:0;bottom:0;display:grid;place-items:center;width:64px;height:64px;background:var(--room-lime);color:var(--room-bg)}
-.s-play svg{width:28px;fill:currentColor}
-.s-programme{display:flex;flex-direction:column;min-width:0}
-.s-programme li+li{border-top:1px solid var(--room-line)}
-.s-programme li button{position:relative;width:100%;min-height:52px;padding:11px 0;background:none;text-align:left;color:var(--room-muted);transition:color .16s}
-.s-programme strong{display:flex;justify-content:space-between;gap:12px;font-size:18px;font-weight:600;line-height:1.5}
-.s-programme time{font-size:14px;font-weight:400;font-variant-numeric:tabular-nums;line-height:27px}
-.s-programme li p{display:none;color:var(--s-soft);font-size:15px;line-height:1.6;padding-top:2px}
-.s-programme [aria-current=true]{color:var(--room-lime)}
-.s-programme [aria-current=true] p{display:block}
-.s-programme i{position:absolute;left:0;top:-1px;width:100%;height:1px;background:var(--room-lime);transform:scaleX(0);transform-origin:0 0}
-.s-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:auto;padding-top:20px}
+/* 첫 화면: 밀어서 비교하기. 밝은 프리비즈 위 글씨는 어둡게, 완성 장면 위 글씨는 밝게 */
+@property --at{syntax:"<percentage>";inherits:true;initial-value:50%}
+.s-compare{--at:50%;position:relative;height:calc(100svh - 72px);min-height:600px;overflow:hidden;background:#dcdcdc;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.s-compare.is-intro{transition:--at 1.5s cubic-bezier(.77,0,.175,1)}
+.s-layer{position:absolute;inset:0;isolation:isolate}
+.s-layer img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:var(--focus,50%) 50%;pointer-events:none}
+.s-layer-final{color:var(--room-ink)}
+.s-layer-final::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(#0a121c00,#0a121ce0 78%)}
+.s-layer-previz{clip-path:inset(0 calc(100% - var(--at)) 0 0);color:#14171a}
+.s-layer-previz::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(#e4e4e400,#e4e4e4e6 78%)}
+.s-tag{position:absolute;top:22px;z-index:1;padding:6px 14px;background:#0a121ccc;color:var(--room-ink);font-size:15px;font-weight:600}
+.s-layer-final .s-tag{right:var(--s-pad)}
+.s-layer-previz .s-tag{left:var(--s-pad)}
+.s-copy{position:absolute;inset:auto var(--s-pad) clamp(28px,5vh,52px);z-index:1;display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);align-items:end;gap:20px clamp(24px,3vw,56px)}
+.s-copy :is(h1,.s-title){margin:0 0 82px;font-size:clamp(33px,5vw,84px);font-weight:700;line-height:1.2;letter-spacing:-.05em}
+.s-copy p{max-width:30em;font-size:clamp(16px,1.3vw,20px);line-height:1.7}
+.s-copy dl{margin-top:16px}
+.s-copy dl div{display:flex;gap:20px;padding:9px 0;border-top:1px solid #ffffff59}
+.s-layer-previz .s-copy dl div{border-color:#14171a59}
+.s-copy dt{flex:0 0 8em}
+.s-copy dd{font-weight:600}
+.s-line{position:absolute;inset:0 auto 0 var(--at);z-index:2;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}
+.s-line::before{content:"";position:absolute;inset:0 auto 0 21px;width:2px;background:#fff}
+.s-line span{position:absolute;left:50%;top:40%;display:grid;place-items:center;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#fff;color:#14171a;transition:transform .16s var(--s-ease)}
+.s-line:active span{transform:scale(.95)}
+.s-line svg{width:32px;fill:none;stroke:currentColor;stroke-width:2.4}
+body[data-style=screening] .s-line:focus-visible{outline:none}
+.s-line:focus-visible span{box-shadow:0 0 0 4px var(--room-bg),0 0 0 7px var(--room-lime)}
+.s-compare .s-hero-actions{position:absolute;left:var(--s-pad);bottom:clamp(28px,5vh,52px);z-index:3;display:flex;flex-wrap:wrap;gap:10px;cursor:default}
+.s-compare .s-hero-actions>*{min-height:54px;padding:0 20px}
+.s-compare .s-line-button{border-color:var(--room-bg);background:var(--room-bg);color:var(--room-ink)}
 .s-line-button{display:inline-grid;align-items:center;min-height:48px;padding:0 20px;border:1px solid var(--room-ink);border-radius:2px;font-weight:600;transition:transform .16s var(--s-ease)}
-.s-hero-actions .s-ask,.s-hero-actions .s-line-button{flex:1 0 auto;min-height:54px;padding:0 14px;justify-content:center;text-align:center}
-.s-hero-actions .s-text-button{flex-basis:100%;text-align:left}
-.s-text-button{min-height:44px;padding:0;background:none;color:var(--room-muted);font-size:15px;text-decoration:underline;text-underline-offset:4px}
 
 /* 작품: 자르지 않고 비율대로 한 줄 높이를 맞춘다 */
 .s-works{padding:0 var(--s-pad) clamp(80px,12vh,140px)}
@@ -71,13 +80,7 @@ ol{list-style:none}
 .s-card:focus-visible{outline-offset:6px!important}
 
 .s-close{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px clamp(40px,7vw,120px);padding:clamp(72px,11vh,130px) var(--s-pad)}
-.s-studio{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px clamp(40px,7vw,120px)}
-.s-studio h1,.s-close h2{margin:0;font-size:clamp(32px,4.6vw,70px);font-weight:700;line-height:1.24;letter-spacing:-.05em}
-.s-studio p{max-width:30em;font-size:clamp(16px,1.35vw,20px);line-height:1.7}
-.s-studio dl{margin-top:16px}
-.s-studio dl div{display:flex;gap:20px;padding:9px 0;border-top:1px solid var(--room-line)}
-.s-studio dt{flex:0 0 8em;color:var(--room-muted)}
-.s-studio dd{font-weight:600}
+.s-close h2{margin:0;font-size:clamp(32px,4.6vw,70px);font-weight:700;line-height:1.24;letter-spacing:-.05em}
 
 
 .s-process{padding:0 var(--s-pad) clamp(80px,12vh,140px)}
@@ -155,17 +158,14 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
 .is-tall .s-time{margin-right:auto}
 
 @media(hover:hover) and (pointer:fine){
-  .s-nav a:hover,.s-text-button:hover,.s-programme li button:hover,.s-card:hover strong,.s-film-move button:hover strong,.s-controls button:hover{color:var(--room-lime)}
+  .s-nav a:hover,.s-card:hover strong,.s-film-move button:hover strong,.s-controls button:hover{color:var(--room-lime)}
   .s-ask:hover{background:var(--room-ink)}
   .s-close .s-ask:hover{background:#20251d}
   .s-line-button:hover,.s-filters button:not([aria-pressed=true]):hover{border-color:var(--room-lime);color:var(--room-lime)}
   .s-card:hover .s-card-frame::after{opacity:1}
 }
 
-@media(min-width:1001px) and (min-height:700px){.s-programme li p{display:block}.s-programme li button:not([aria-current=true]) p{color:var(--room-muted)}}
 @media(max-width:1000px){
-  .s-stage{grid-template-columns:minmax(0,1fr)}
-  .s-hero-actions{order:-1;margin-top:0;padding:0 0 8px}
   .s-process ol{grid-template-columns:1fr 1fr}
   .s-film-copy{grid-template-columns:1fr}
   .s-film-body.is-tall{grid-template-columns:330px minmax(0,1fr)}
@@ -181,9 +181,6 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
   .s-nav a[href="#process"]{display:none}
   .s-ask{padding:0 15px;font-size:15px}
   .s-ask-large{padding:0 26px;font-size:17px}
-  .s-play{width:52px;height:52px}
-  .s-programme strong{font-size:17px}
-  .s-programme li button{min-height:48px;padding:9px 0}
   .s-wall{gap:24px 10px}
   .s-card strong{font-size:15px}
   .s-card small{font-size:13px}
@@ -195,8 +192,7 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
   .s-film-move img{height:74px}
   .s-card small{display:block}
   .s-filters button{padding:0 12px}
-  .s-studio,.s-close{grid-template-columns:1fr}
-  .s-studio dt{flex-basis:7em}
+  .s-close{grid-template-columns:1fr}
   .s-process ol{gap:28px 20px}
   body[data-style=screening] .s-film{width:100%;max-height:100dvh;height:100dvh;margin:0;border:0}
   .s-film-body{padding:74px 0 32px}
@@ -214,7 +210,6 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
 /* 휴대폰을 가로로 눕혔을 때: 영상과 조작줄이 한 화면에 들어오게 */
 @media(max-height:500px) and (orientation:landscape){
   .s-header{position:static}
-  .s-stage{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
   .s-frame{width:min(100%,calc((100dvh - 78px)*var(--film-aspect)))}
   .is-tall .s-frame{width:calc((100dvh - 124px)*var(--film-aspect))}
   .s-film-body{padding-top:8px}
@@ -225,3 +220,34 @@ body[data-style=screening] .s-film{width:min(1240px,calc(100% - 32px));max-width
   .is-tall .s-volume .s-seek{width:60px}
   body[data-style=screening] .s-film{max-height:100dvh}
 }
+
+/* 밀어서 비교하기: 작은 화면 */
+@media(max-width:1000px){
+  .s-compare .s-hero-actions>*{padding:0 16px}
+  #compare-film{display:none}
+}
+@media(max-width:700px){
+  .s-compare{height:calc(100svh - 64px);min-height:540px}
+  .s-layer img{height:72%}
+  .s-layer-final{background:#0a121c}
+  .s-layer-previz{background:#e4e4e4}
+  .s-layer-final::after{inset:30% 0 0;background:linear-gradient(#0a121c00,#0a121c 58%)}
+  .s-layer-previz::after{inset:30% 0 0;background:linear-gradient(#e4e4e400,#e4e4e4 58%)}
+  .s-tag{top:16px;font-size:14px;padding:5px 11px}
+  .s-copy{grid-template-columns:1fr;gap:10px;bottom:92px}
+  .s-copy :is(h1,.s-title){margin:0}
+  .s-copy dl{margin-top:10px}
+  .s-copy dl div{padding:6px 0}
+  .s-copy dt{flex-basis:7em}
+  .s-line span{top:26%;width:54px;height:54px}
+  .s-compare .s-hero-actions{right:var(--s-pad);bottom:22px;gap:8px}
+  .s-compare .s-hero-actions>*{flex:1 0 auto;padding:0 10px;text-align:center;justify-content:center}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .s-compare{height:calc(100svh - 72px);min-height:300px}
+  .s-copy dl{display:none}
+  .s-copy :is(h1,.s-title){font-size:30px;margin-bottom:68px}
+  .s-copy,.s-compare .s-hero-actions{bottom:16px}
+}
+@media(max-aspect-ratio:1/1){.s-compare{--focus:70%}}
+@media(max-aspect-ratio:1/1) and (min-width:701px){.s-copy{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 36px}}
