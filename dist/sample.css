@@ -88,7 +88,7 @@ body[data-style=screening] .s-line:focus-visible{outline:none}
 .s-close h2{margin:0;font-size:clamp(32px,4.6vw,70px);font-weight:700;line-height:1.24;letter-spacing:-.05em}
 
 
-.s-process{padding:clamp(56px,8vh,92px) var(--s-pad) clamp(64px,9vh,104px)}
+.s-process{--gap:clamp(72px,10vh,112px);padding:var(--gap) var(--s-pad)}
 .s-process ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin-top:32px}
 .s-process li{padding-top:18px;border-top:2px solid var(--room-ink)}
 .s-process h3{font-size:22px;font-weight:700;line-height:1.5}
