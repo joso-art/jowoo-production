@@ -208,7 +208,8 @@
   const player = video.closest('.s-player');
   const seek = get('film-seek');
   let current = 0;
-  let soundOn = true;
+  // 브라우저가 소리를 막아서 꺼진 상태인지(사용자가 직접 끈 것과 구분합니다)
+  let soundBlocked = false;
   let dragging = false;
   let filmUrl = null;
   let filmRequest = null;
@@ -259,6 +260,7 @@
       // 소리를 켠 재생이 막히면(주로 아이폰) 소리를 끄고 다시 재생합니다.
       if (error.name !== 'NotAllowedError' || video.src !== source) return;
       video.muted = true;
+      soundBlocked = true;
       syncSound();
       video.play().then(() => { get('film-sound-hint').hidden = !video.muted; }).catch(() => {});
     }
@@ -315,7 +317,10 @@
     }));
     video.setAttribute('aria-label', film.alt || film.title);
     video.poster = film.poster;
-    video.muted = !soundOn;
+    // 작품을 열 때마다 소리는 켜진 채로 시작합니다.
+    soundBlocked = false;
+    video.muted = false;
+    if (!video.volume) video.volume = .5;
     syncSound();
     syncTime();
     dialog.scrollTop = 0;
@@ -369,20 +374,31 @@
     const silent = video.muted || !video.volume;
     if (silent && !video.volume) video.volume = .5;
     video.muted = !silent;
-    soundOn = silent;
+    soundBlocked = false;
     syncSound();
   });
   get('film-sound-hint').addEventListener('click', () => {
     if (!video.volume) video.volume = .5;
     video.muted = false;
-    soundOn = true;
+    soundBlocked = false;
     syncSound();
     get('film-play').focus({preventScroll: true});
   });
+  // 브라우저가 소리를 막았으면, 작품 창에서 처음 누르는 순간 소리를 켭니다.
+  const unblockSound = event => {
+    if (!soundBlocked || event.key === 'Escape' || event.target.closest?.('#film-sound,#film-sound-hint,#film-volume')) return;
+    soundBlocked = false;
+    video.muted = false;
+    syncSound();
+    // 영상을 눌렀을 때는 멈추지 않고 소리만 켭니다.
+    if (event.type === 'click' && event.target === video) event.stopPropagation();
+  };
+  dialog.addEventListener('click', unblockSound, true);
+  dialog.addEventListener('keydown', unblockSound, true);
   volume.addEventListener('input', () => {
     video.volume = volume.value / 100;
     video.muted = !video.volume;
-    soundOn = !video.muted;
+    soundBlocked = false;
     syncSound();
   });
   video.addEventListener('volumechange', syncSound);
