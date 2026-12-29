@@ -78,8 +78,8 @@
     setCompare(next);
   });
   get('compare-film').addEventListener('click', () => openFilm(films.findIndex(film => film.title === '맞바람')));
-  // 경계선이 사람 한가운데에서 멈추게 합니다(사람은 원본의 62% 지점, 세로 화면에서는 가운데로 맞춤).
-  const compareRest = matchMedia('(max-aspect-ratio: 1/1)').matches ? 50 : 61;
+  // 처음에는 경계선이 화면 정확히 한가운데에 섭니다.
+  const compareRest = 50;
   setCompare(compareRest);
   // 처음 한 번: 프리비즈가 가득 찬 화면에서 완성 장면이 밀려 들어옵니다.
   if (!calm.matches) {
@@ -197,6 +197,12 @@
   new ResizeObserver(() => { if (wall.clientWidth !== wallWidth) { wallWidth = wall.clientWidth; layoutWall(); } }).observe(wall);
 
   /* ---------- 작품 창 ---------- */
+  const privacy = get('privacy-dialog');
+  get('privacy-open').addEventListener('click', () => {
+    privacy.showModal();
+    document.body.classList.add('modal-open');
+  });
+
   const dialog = get('film-dialog');
   const video = get('film-video');
   const player = video.closest('.s-player');
