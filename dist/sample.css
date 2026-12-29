@@ -299,3 +299,18 @@ body[data-style=screening] .s-privacy dd{font-weight:400}
 .s-close a{display:inline-flex;gap:11px}
 .s-close a svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .s-close a .s-dot{fill:currentColor;stroke:none}
+/* 화면 오른쪽 아래에 떠 있는 카카오톡 문의 단추. 창이 열리면 숨깁니다 */
+.s-kakao{position:fixed;right:24px;bottom:24px;z-index:20;display:flex;align-items:center;gap:9px;height:52px;padding:0 20px 0 16px;border-radius:26px;background:#fee500;color:#191600;font-size:16px;font-weight:700;white-space:nowrap;box-shadow:0 4px 18px #0006;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s ease-out}
+.s-kakao svg{flex:none;fill:currentColor}
+.s-kakao:active{transform:scale(.97)}
+body.modal-open .s-kakao{display:none}
+@media(hover:hover){.s-kakao:hover{background:#fff04d}}
+@media(max-width:1000px),(max-height:500px){.s-kakao{right:16px;bottom:16px;width:56px;height:56px;padding:0;justify-content:center;border-radius:50%}.s-kakao span{display:none}.s-kakao svg{width:28px;height:28px}}
+/* 떠 있는 단추가 글과 다른 단추를 가리지 않게 자리를 비웁니다 */
+.s-foot-copy{margin-left:0}
+@media(min-width:1001px) and (min-height:501px){.s-copy>div:last-child{padding-bottom:52px}}
+@media(min-width:701px) and (max-width:1000px) and (min-height:501px){.s-copy>div:last-child{padding-bottom:36px}}
+@media(max-height:500px) and (min-width:701px){.s-copy>div:last-child{padding-right:58px}}
+@media(max-width:700px){.s-kakao{bottom:21px}.s-compare .s-hero-actions{right:82px}.s-compare .s-hero-actions>*{padding:0 6px 2px;font-size:15px}}
+@media(max-width:389px){.s-compare .s-hero-actions{gap:6px}.s-compare .s-hero-actions>*{font-size:14px}}
+@media(max-width:700px){.s-foot-end{padding-right:74px}}
