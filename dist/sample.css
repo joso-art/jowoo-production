@@ -294,3 +294,5 @@ body[data-style=screening] .s-privacy .modal-close{margin-right:-12px}
 body[data-style=screening] .s-footer{display:block}
 body[data-style=screening] .s-privacy{width:min(560px,calc(100vw - 32px));max-width:none}
 body[data-style=screening] .s-privacy dd{font-weight:400}
+.s-footer .s-foot-about p{margin:0}
+.s-foot-links a:last-child{margin-right:0}
