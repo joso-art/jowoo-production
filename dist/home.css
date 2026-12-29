@@ -1,4 +1,4 @@
-/* 샘플 전용. 색은 지금 홈페이지(screening.css)의 변수를 그대로 씁니다. */
+/* 첫 화면 전용. 색은 지금 홈페이지(screening.css)의 변수를 그대로 씁니다. */
 @font-face{font-family:"Jowoo Sans";src:url(fonts/notosanskr-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Jowoo Sans";src:url(fonts/notosanskr-bold.woff2) format("woff2");font-weight:600 700;font-display:swap}
 :root{--s-pad:clamp(18px,3.4vw,56px);--s-soft:#b4baae;--s-ease:cubic-bezier(.23,1,.32,1)}
@@ -314,3 +314,15 @@ body.modal-open .s-kakao{display:none}
 @media(max-width:700px){.s-kakao{bottom:21px}.s-compare .s-hero-actions{right:82px}.s-compare .s-hero-actions>*{padding:0 6px 2px;font-size:15px}}
 @media(max-width:389px){.s-compare .s-hero-actions{gap:6px}.s-compare .s-hero-actions>*{font-size:14px}}
 @media(max-width:700px){.s-foot-end{padding-right:74px}}
+/* 제목은 뜻이 끊기는 곳에서만 줄을 바꿉니다 */
+.s-process h2 span{display:inline-block}
+/* 브라우저가 소리를 막았을 때만 영상 위에 나오는 단추 */
+.s-sound-hint{position:absolute;left:14px;top:14px;z-index:2;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;background:var(--room-lime);color:var(--room-bg);font-size:15px;font-weight:700}
+.s-sound-hint[hidden]{display:none}
+.s-sound-hint svg{width:22px;height:22px;fill:currentColor}
+.s-sound-hint .i-line{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+/* 문의 창 글씨: 휴대폰에서 읽기 쉽게, 입력 칸은 아이폰이 확대하지 않게 16px */
+#contact-dialog :is(.cf-field>span,.cf-field>legend,.cf-chip span,.cf-check,.contact-direct,.contact-direct>span,.cf-status,.cf-error,.portfolio-contact-copy>p){font-size:14px}
+#contact-dialog .room-kicker{font-size:12px}
+#contact-dialog .cf-privacy :is(summary,dl){font-size:13px}
+#contact-dialog .contact-form :is(input[type=text],input[type=email],textarea){font-size:16px}

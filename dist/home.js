@@ -235,6 +235,7 @@
     volume.setAttribute('aria-valuetext', level ? `${level}%` : '소리 꺼짐');
     player.classList.toggle('is-muted', !level);
     get('film-sound').setAttribute('aria-label', level ? '소리 끄기' : '소리 켜기');
+    if (level) get('film-sound-hint').hidden = true;
   };
   // 아이폰은 웹에서 볼륨을 바꿀 수 없어(옆면 단추로만 조절) 막대를 숨깁니다.
   const volumeTest = make('video');
@@ -259,7 +260,7 @@
       if (error.name !== 'NotAllowedError' || video.src !== source) return;
       video.muted = true;
       syncSound();
-      video.play().catch(() => {});
+      video.play().then(() => { get('film-sound-hint').hidden = !video.muted; }).catch(() => {});
     }
   }
   const neighbour = step => {
@@ -296,6 +297,7 @@
       return row;
     }));
     get('film-ended').hidden = true;
+    get('film-sound-hint').hidden = true;
     player.classList.remove('has-ended');
     fillMove(get('film-prev'), '이전 작품', neighbour(-1));
     fillMove(get('film-next'), '다음 작품', neighbour(1));
@@ -369,6 +371,13 @@
     video.muted = !silent;
     soundOn = silent;
     syncSound();
+  });
+  get('film-sound-hint').addEventListener('click', () => {
+    if (!video.volume) video.volume = .5;
+    video.muted = false;
+    soundOn = true;
+    syncSound();
+    get('film-play').focus({preventScroll: true});
   });
   volume.addEventListener('input', () => {
     video.volume = volume.value / 100;
