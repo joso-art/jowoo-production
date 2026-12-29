@@ -296,3 +296,6 @@ body[data-style=screening] .s-privacy{width:min(560px,calc(100vw - 32px));max-wi
 body[data-style=screening] .s-privacy dd{font-weight:400}
 .s-footer .s-foot-about p{margin:0}
 .s-foot-links a:last-child{margin-right:0}
+.s-close a{display:inline-flex;gap:11px}
+.s-close a svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.s-close a .s-dot{fill:currentColor;stroke:none}
