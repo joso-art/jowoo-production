@@ -365,7 +365,7 @@
     const onSeek = event.target === seek;
     if (event.key === ' ' && !event.target.closest('button,a')) toggle();
     else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') ) video.currentTime = Math.max(0, Math.min(video.duration || 0, video.currentTime + (event.key === 'ArrowRight' ? 5 : -5)));
-    else if (event.key.toLowerCase() === 'f' && !onSeek) get('film-full').click();
+    else if ((event.code === 'KeyF' || event.key.toLowerCase() === 'f') && !onSeek) get('film-full').click();
     else return;
     event.preventDefault();
   });
@@ -428,13 +428,22 @@
     video.pause();
     const form = get('contact-form');
     const wanted = films[current].group.startsWith('mongkwon') ? '숏폼 · 릴스' : '시네마틱 AI 광고';
-    form.querySelectorAll('[name=category]').forEach(radio => { radio.checked = radio.value === wanted; });
     const message = form.elements.message;
+    // 이미 쓰던 글이 있으면 문의 종류와 내용을 바꾸지 않습니다.
     if (!message.value.trim() || message.value === message.dataset.auto) {
+      form.querySelectorAll('[name=category]').forEach(radio => { radio.checked = radio.value === wanted; });
       message.value = `「${films[current].title}」 같은 영상을 생각하고 있습니다.\n`;
       message.dataset.auto = message.value;
     }
   });
+  // 작품에서 자동으로 적어 둔 문장을 고치지 않았다면, 다른 문의 단추로 열 때는 지웁니다.
+  document.querySelectorAll('[data-contact]:not(#film-ask)').forEach(button => button.addEventListener('click', () => {
+    const form = get('contact-form');
+    const message = form.elements.message;
+    if (!message.value || message.value !== message.dataset.auto) return;
+    message.value = '';
+    form.elements.category[0].checked = true;
+  }));
   get('contact-dialog').addEventListener('close', () => {
     if (dialog.open) document.body.classList.add('modal-open');
   });
