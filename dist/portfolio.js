@@ -70,7 +70,8 @@
   });
   document.querySelectorAll('[data-contact]').forEach(button => button.addEventListener('click', () => {
     contactFocus = button;
-    if (!statusEl.textContent || statusEl.dataset.kind === 'ok') resetForm();
+    // 보낸 뒤에만 비웁니다. 쓰다가 닫은 글은 다시 열어도 남아 있습니다.
+    if (statusEl.dataset.kind === 'ok') resetForm();
     contactDialog.showModal();
     document.body.classList.add('modal-open');
   }));
