@@ -28,11 +28,11 @@
   <link rel="preload" href="fonts/notosanskr-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="shared.css?v=1">
   <link rel="stylesheet" href="screening.css?v=53">
-  <link rel="stylesheet" href="home.css?v=1">
+  <link rel="stylesheet" href="home.css?v=3">
   <script src="home-back.js?v=1" defer></script>
   <script src="portfolio.js?v=7" defer></script>
   <script src="screening-data.js?v=45" defer></script>
-  <script src="home.js?v=1" defer></script>
+  <script src="home.js?v=2" defer></script>
 </head>
 <body data-style="screening" data-portfolio>
   <a class="s-skip" href="#works">작품 목록으로 바로가기</a>
@@ -80,7 +80,7 @@
     </section>
 
     <section class="s-process" id="process" aria-labelledby="process-title">
-      <h2 id="process-title">처음부터 끝까지 두 사람이 합니다</h2>
+      <h2 id="process-title"><span>처음부터 끝까지</span> <span>두 사람이 합니다</span></h2>
       <ol>
         <li><h3>기획</h3><p>제품이 하고 싶은 말을 한 문장과 한 장면으로 정합니다.</p></li>
         <li><h3>연출</h3><p>장면의 공간과 소품, 색과 빛을 설계합니다.</p></li>
@@ -151,6 +151,7 @@
           <video id="film-video" playsinline preload="metadata"></video>
           <button class="s-big-play" id="film-big-play" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
           <div class="s-ended" id="film-ended" hidden><button id="film-again">다시 보기</button><button id="film-onward"></button></div>
+          <button class="s-sound-hint" id="film-sound-hint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4.5v-15L7 9z"/><path class="i-line" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>소리 켜기</button>
           <p class="s-loading" role="status">영상을 불러오는 중</p>
           <p class="s-film-error" id="film-error" role="alert" hidden>영상을 불러오지 못했습니다. <button id="film-retry">다시 시도</button></p>
         </div>
